@@ -5,7 +5,7 @@ For a player who knows Barotrauma. Single player only. Do the steps in order. Ea
 Known limits, so you are not surprised:
 - Saving writes a .sub file as usual. Nothing is applied to the campaign yet. Use "save as" with a new name.
 - Sounds are muted while the editor is open (original editor behavior), so the round is silent while editing.
-- The round keeps running while you edit, but it is not drawn.
+- The round keeps running while you edit, but it is not drawn. Your character there does nothing, so keep it somewhere safe before opening the editor.
 
 ## 1. Preparation
 
@@ -28,7 +28,7 @@ Known limits, so you are not surprised:
 
 1. Before you open the editor, note your character's position, or an AI crewmate's position, or a timer you can see. Then open the editor with `shipyard` (step 2).
 2. While the editor is open, press W, A, S, D.
-   - Expected: your character does not move. (This depends on task T41, inputs. If it moves, report it.)
+   - Expected: your character does not move, the round's camera does not move, and the item HUDs of the round (for example a terminal you had open) do not react. If any of these react, report it.
 3. Close the editor with `shipyard close` (step 5), then compare the position or timer with your note.
    - Expected: the round went on while the editor was open (the timer advanced, or the crewmate moved). The character is where the round put it, not frozen at the old place.
 
@@ -56,15 +56,30 @@ Known limits, so you are not surprised:
    - Expected: the counts are the same as in step 6.1. They do not grow. The editor world is gone after closing (no "Editor world" line).
 4. If the game starts to slow down or crash during these steps, note the step number and report it (section 9).
 
-## 7. Test from the editor (depends on task T42)
+## 7. Test from the editor
 
-1. Open the editor. Click "Test".
-   - Expected: a test round starts with the editor's submarine.
-2. In the test round, do something simple, then end the test.
-   - Expected: you return to the editor. The design is intact (same edits as in step 4.1, if you made them). The campaign continues in the background: if you check the round after returning to the campaign, the round is still there.
-3. Close the editor (`shipyard close`) and check the round.
-   - Expected: you are back in the round, the HUD works, the character moves.
-- Do not use "Test" in the editor before task T42 is merged. Report it if the test round starts from the shipyard.
+The test runs in a third world: the round keeps running in the background, and the editor's design is left alone.
+
+1. Open the editor, make a visible change (step 4.1), and click "Test".
+   - Expected: a test round starts with the edited submarine (with an outpost around it for outpost modules). A crew spawns and the controls work. Your campaign character is not there.
+2. Press Esc during the test.
+   - Expected: the menu shows "Return to editor", not the campaign's pause menu (no retry or save). Click it.
+   - Expected: you are back in the editor. The design is exactly as before the test, unsaved changes included. The camera is re-centered on the submarine and the undo history is cleared (both as in the original editor).
+3. Run `shipyard status` during a test, and after the test.
+   - Expected: during the test there is a third "Test world" line; after the test it is gone.
+4. Test three times in a row.
+   - Expected: no error in the console about light managers or sounds, and the counts of `shipyard status` do not grow.
+5. Start a test, then type `shipyard close` while it runs.
+   - Expected: no crash. The test ends, the editor closes, and you are back in the round.
+6. Start a test, then use "Quit to main menu" from the test's pause menu, if it offers one (otherwise from the console: `shipyard close`, then quit normally).
+   - Expected: no crash, the main menu appears.
+7. After closing the shipyard, check the campaign round carefully.
+   - Expected: the HUD works, the camera follows your character, lights and sounds work. Injure a character (or check one that was already hurt): afflictions still have their effects (bleeding, pain, health bar changes).
+
+Known limits of the test:
+- Some GUI state is shared with the round: hints, objectives, the tab menu and some message boxes may be cleared when the test ends.
+- Sounds of the round can be heard during the test if they are close to the camera.
+- A campaign event that changes the screen (end of round, death of your character) while the editor or a test is open is not handled yet. Avoid it, or report what happens.
 
 ## 8. Regression checks (no shipyard session)
 

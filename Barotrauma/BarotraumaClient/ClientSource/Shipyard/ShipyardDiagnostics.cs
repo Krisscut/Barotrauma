@@ -27,6 +27,10 @@ namespace Barotrauma
             {
                 lines.AddRange(DescribeWorld("Round world", session.GameContext));
                 lines.AddRange(DescribeWorld("Editor world", session.EditorContext));
+                if (session.TestContext is { } testWorld)
+                {
+                    lines.AddRange(DescribeWorld("Test world", testWorld));
+                }
             }
             else
             {

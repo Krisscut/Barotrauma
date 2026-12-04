@@ -44,7 +44,7 @@ sealed class ConditionallyEditable : Editable
 
     public bool IsEditable(ISerializableEntity entity)
     {
-        if (onlyInEditors && Screen.Selected is { IsEditor: false }) { return false; }
+        if (onlyInEditors && Screen.Selected != null && !WorldContext.Current.IsInEditorScreen) { return false; } // MODIFIED (two worlds): world check, the round running behind the in-round editor is not edited
 
         return conditionType switch
         {
