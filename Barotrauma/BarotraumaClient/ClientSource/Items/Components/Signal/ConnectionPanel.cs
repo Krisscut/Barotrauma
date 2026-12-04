@@ -93,7 +93,7 @@ namespace Barotrauma.Items.Components
 
         public override void Move(Vector2 amount, bool ignoreContacts = false)
         {
-            if (item.Submarine == null || item.Submarine.Loading || Screen.Selected != GameMain.SubEditorScreen) { return; }
+            if (item.Submarine == null || item.Submarine.Loading || !WorldContext.Current.IsBeingEdited) { return; } // MODIFIED (two worlds): world check
             MoveConnectedWires(amount);
         }
         
