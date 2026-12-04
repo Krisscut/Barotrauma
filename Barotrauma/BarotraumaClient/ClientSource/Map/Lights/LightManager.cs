@@ -26,7 +26,12 @@ namespace Barotrauma.Lights
         private Thread rayCastThread;
         private volatile Queue<RayCastTask> pendingRayCasts = new Queue<RayCastTask>();
 
-        public static Entity ViewTarget { get; set; }
+        // MODIFIED (two worlds): moved to WorldContext.Rendering
+        public static Entity ViewTarget
+        {
+            get => WorldContext.Current.LightViewTarget;
+            set => WorldContext.Current.LightViewTarget = value;
+        }
 
         private float currLightMapScale;
 

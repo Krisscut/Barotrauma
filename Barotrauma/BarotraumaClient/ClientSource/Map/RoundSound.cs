@@ -147,8 +147,10 @@ namespace Barotrauma
 
         public void Play(Vector2 worldPos, float? volume = null, Hull? hullGuess = null) => SoundPlayer.PlaySound(this, worldPos, volume, hullGuess);
         
-        private static readonly List<RoundSound> roundSounds = new List<RoundSound>();
-        private static readonly Dictionary<string, RoundSound> roundSoundByPath = new Dictionary<string, RoundSound>();
+        // MODIFIED (two worlds): moved to WorldContext.Rendering
+        private static List<RoundSound> roundSounds => WorldContext.Current.RoundSounds;
+        // MODIFIED (two worlds): moved to WorldContext.Rendering
+        private static Dictionary<string, RoundSound> roundSoundByPath => WorldContext.Current.RoundSoundByPath;
         public static RoundSound? Load(ContentXElement element)
         {
             if (GameMain.SoundManager?.Disabled ?? true) { return null; }

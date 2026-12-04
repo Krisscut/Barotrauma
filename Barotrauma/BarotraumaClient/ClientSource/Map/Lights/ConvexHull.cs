@@ -80,7 +80,12 @@ namespace Barotrauma.Lights
 
     class ConvexHull
     {
-        public static List<ConvexHullList> HullLists = new List<ConvexHullList>();
+        // MODIFIED (two worlds): moved to WorldContext.Rendering
+        public static List<ConvexHullList> HullLists
+        {
+            get => WorldContext.Current.ConvexHullLists;
+            set => WorldContext.Current.ConvexHullLists = value;
+        }
         public static BasicEffect shadowEffect;
         public static BasicEffect penumbraEffect;
 
