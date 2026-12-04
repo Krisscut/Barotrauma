@@ -17,11 +17,11 @@ Barotrauma;Barotrauma.AITarget;ShowAITargets;Boolean;;field;public;client;proces
 Barotrauma.Abilities;Barotrauma.Abilities.AbilityConditionAttackData;WeaponTypeValues;List<WeaponType>;readonly;field;private;both;content;;;
 Barotrauma;Barotrauma.AchievementManager;CheatsEnabled;Boolean;;field;public;both;process;;;
 Barotrauma;Barotrauma.AchievementManager;SupportedAchievements;ImmutableHashSet<Identifier>;readonly;field;public;both;content;;;
-Barotrauma;Barotrauma.AchievementManager;cachedDistances;Dictionary<Character,CachedDistance>;readonly;field;private;both;world;T18;orchestrator: character-keyed, survives between calls;todo
-Barotrauma;Barotrauma.AchievementManager;pathFinder;PathFinder;;field;private;both;world;T18;orchestrator: built over WayPoint.WayPointList;todo
-Barotrauma;Barotrauma.AchievementManager;roundData;RoundData;;field;private;both;world;T18;orchestrator: per-round tracking of world entities;todo
+Barotrauma;Barotrauma.AchievementManager;cachedDistances;Dictionary<Character,CachedDistance>;readonly;field;private;both;world;T18;orchestrator: character-keyed, survives between calls;moved
+Barotrauma;Barotrauma.AchievementManager;pathFinder;PathFinder;;field;private;both;world;T18;orchestrator: built over WayPoint.WayPointList;moved
+Barotrauma;Barotrauma.AchievementManager;roundData;RoundData;;field;private;both;world;T18;orchestrator: per-round tracking of world entities;moved
 Barotrauma;Barotrauma.AchievementManager;unlockedAchievements;HashSet<Identifier>;readonly;field;private;both;process;;achievements unlocked by the player profile;
-Barotrauma;Barotrauma.AchievementManager;updateTimer;Single;;field;private;both;world;T18;orchestrator: per-round timer;todo
+Barotrauma;Barotrauma.AchievementManager;updateTimer;Single;;field;private;both;world;T18;orchestrator: per-round timer;moved
 Barotrauma;Barotrauma.Affliction;strengthTexts;LocalizedString[];readonly;field;private;both;content;;;
 Barotrauma;Barotrauma.AfflictionPrefab;AlienInfectionType;Identifier;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.AfflictionPrefab;BleedingType;Identifier;readonly;field;public;both;content;;;
@@ -197,7 +197,7 @@ Barotrauma;Barotrauma.DecalManager;GrimeSprites;PrefabCollection<GrimeSprite>;re
 Barotrauma;Barotrauma.DecalManager;Prefabs;PrefabCollection<DecalPrefab>;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.DeformableSprite;effect;Effect;;field;private;client;content;;;
 Barotrauma;Barotrauma.DeformableSprite;list;List<DeformableSprite>;;field;private;client;content;;registry of loaded sprites for texture reload;
-Barotrauma;Barotrauma.DelayedEffect;DelayList;List<DelayedListElement>;readonly;field;public;both;world;T18;orchestrator: pending effects referencing world entities;todo
+Barotrauma;Barotrauma.DelayedEffect;DelayList;List<DelayedListElement>;readonly;field;public;both;world;T18;orchestrator: pending effects referencing world entities;moved
 Barotrauma;Barotrauma.DisembarkPerkPrefab;Prefabs;PrefabCollection<DisembarkPerkPrefab>;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.DlcInfo;DlcCatalogPath;String;readonly;field;private;client;process;;;
 Barotrauma;Barotrauma.EditorScreen;BackgroundColor;Color;;field;public;client;ui;;;
@@ -956,7 +956,7 @@ Barotrauma;Barotrauma.SoundPlayer;flowVolumeLeft;Single[];;field;private;client;
 Barotrauma;Barotrauma.SoundPlayer;flowVolumeRight;Single[];;field;private;client;process;;audio playback state of the client sound system;
 Barotrauma;Barotrauma.SoundPlayer;hullSoundChannel;SoundChannel;;field;private;client;process;;audio playback state of the client sound system;
 Barotrauma;Barotrauma.SoundPlayer;hullSoundInterval;Vector2;;field;private;client;process;;audio playback state of the client sound system;
-Barotrauma;Barotrauma.SoundPlayer;hullSoundSource;Hull;;field;private;client;world;T18;orchestrator: holds a world hull;todo
+Barotrauma;Barotrauma.SoundPlayer;hullSoundSource;Hull;;field;private;client;world;T18;orchestrator: holds a world hull;moved
 Barotrauma;Barotrauma.SoundPlayer;hullSoundTimer;Single;;field;private;client;process;;audio playback state of the client sound system;
 Barotrauma;Barotrauma.SoundPlayer;lastMusicLogTime;Double;;field;private;client;process;;audio playback state of the client sound system;
 Barotrauma;Barotrauma.SoundPlayer;musicChannel;SoundChannel[];readonly;field;private;client;process;;audio playback state of the client sound system;
@@ -990,7 +990,7 @@ Barotrauma;Barotrauma.SpamServerFilter;SavePath;String;readonly;field;public;cli
 Barotrauma;Barotrauma.SpamServerFilters;CompiledRegexCache;Dictionary<String,Regex>;readonly;field;private;client;process;;;
 Barotrauma;Barotrauma.SpamServerFilters;GlobalSpamFilter;Option<SpamServerFilter>;;field;public;client;process;;;
 Barotrauma;Barotrauma.SpamServerFilters;LocalSpamFilter;Option<SpamServerFilter>;;field;public;client;process;;;
-Barotrauma;Barotrauma.SpeechBubbleManager;speechBubbles;List<SpeechBubble>;;field;private;client;world;T18;orchestrator: bubbles attached to world characters;todo
+Barotrauma;Barotrauma.SpeechBubbleManager;speechBubbles;List<SpeechBubble>;;field;private;client;world;T18;orchestrator: bubbles attached to world characters;moved
 Barotrauma;Barotrauma.Sprite;LastBrokenTiledSpriteGameVersion;Version;readonly;field;public;client;content;;;
 Barotrauma;Barotrauma.Sprite;SpriteElementNames;String[];readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.Sprite;list;List<WeakReference<Sprite>>;readonly;field;private;client;content;;;
@@ -1000,8 +1000,8 @@ Barotrauma.SpriteDeformations;Barotrauma.SpriteDeformations.SpriteDeformation;yV
 Barotrauma.SpriteDeformations;Barotrauma.SpriteDeformations.SpriteDeformationParams;ShaderMaxResolution;Point;readonly;field;public;client;content;;;
 Barotrauma;Barotrauma.SpriteRecorder;BasicEffect;BasicEffect;;field;public;client;ui;;;
 Barotrauma;Barotrauma.StartItemSet;Sets;PrefabCollection<StartItemSet>;readonly;field;public;both;content;;;
-Barotrauma;Barotrauma.StatusEffect;ActiveLoopingSounds;HashSet<StatusEffect>;readonly;field;private;client;world;T18;orchestrator: looping sounds of effects on world entities;todo
-Barotrauma;Barotrauma.StatusEffect;DurationList;List<DurationListElement>;readonly;field;public;both;world;T18;orchestrator: active effects on entities; the editor test world also runs status effects;todo
+Barotrauma;Barotrauma.StatusEffect;ActiveLoopingSounds;HashSet<StatusEffect>;readonly;field;private;client;world;T18;orchestrator: looping sounds of effects on world entities;moved
+Barotrauma;Barotrauma.StatusEffect;DurationList;List<DurationListElement>;readonly;field;public;both;world;T18;orchestrator: active effects on entities;moved;todo
 Barotrauma;Barotrauma.StatusEffect;FieldNames;ImmutableHashSet<Identifier>;readonly;field;private;both;content;;reflection cache;
 Barotrauma;Barotrauma.StatusEffect;LastMuffleCheckTime;Double;;field;private;client;process;;timing of sound muffle check;
 Barotrauma;Barotrauma.StatusEffect;intervalsToRemove;List<Entity>;readonly;field;private;both;scratch;;cleared before each use in interval cleanup;
