@@ -19,6 +19,7 @@ How it works: all static "world" state (entities, hulls, characters, submarines,
 |---|---|
 | Feasibility study and design | `docs/two-worlds/design/feasibility-and-plan.md` |
 | Plan of all waves and tasks | `docs/two-worlds/design/task-plan.md` |
+| Prior art: upstream PR #16938 and Workshop mod 3761719468 | `docs/two-worlds/design/prior-art.md` |
 | Conventions (comments, licence notice, rules) | `docs/two-worlds/conventions.md` |
 | Task cards given to the subagents | `docs/two-worlds/tasks/` (`WAVEn-COMMON.md` + `Tnn.md`) |
 | Allowed files per task | `docs/two-worlds/scopes/` |
