@@ -1,0 +1,5 @@
+Barotrauma/BarotraumaClient/ClientSource/DebugConsole.cs
+Barotrauma/BarotraumaClient/ClientSource/Shipyard/ShipyardDiagnostics.cs
+docs/two-worlds/playtest/WAVE4-CHECKLIST.md
+docs/two-worlds/static-inventory.csv
+docs/two-worlds/reports/T43.md

@@ -48,7 +48,8 @@ step() { # name, command...
 }
 
 build() { # csproj path relative to repo root
-  dotnet build "$ROOT/$1" -c Release /p:Platform=x64 -nologo -clp:ErrorsOnly
+  # VERIFY_MAXCPU limits MSBuild parallelism (and memory) when several builds share the machine
+  dotnet build "$ROOT/$1" -c Release /p:Platform=x64 -nologo -clp:ErrorsOnly ${VERIFY_MAXCPU:+-m:$VERIFY_MAXCPU}
 }
 
 # 1. Scope check

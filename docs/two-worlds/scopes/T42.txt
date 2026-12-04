@@ -1,0 +1,10 @@
+Barotrauma/BarotraumaClient/ClientSource/Screens/SubEditorScreen.cs
+Barotrauma/BarotraumaClient/ClientSource/Shipyard/ShipyardSession.cs
+Barotrauma/BarotraumaClient/ClientSource/Shipyard/ShipyardTest*.cs
+Barotrauma/BarotraumaClient/ClientSource/GameMain.cs
+Barotrauma/BarotraumaClient/ClientSource/Map/WorldContext/WorldContext.Session.cs
+Barotrauma/BarotraumaClient/ClientSource/GameSession/GameModes/TestGameMode.cs
+Barotrauma/BarotraumaShared/SharedSource/GameSession/GameModes/TestGameMode.cs
+Barotrauma/BarotraumaShared/SharedSource/Screens/GameScreen.cs
+docs/two-worlds/static-inventory.csv
+docs/two-worlds/reports/T42.md

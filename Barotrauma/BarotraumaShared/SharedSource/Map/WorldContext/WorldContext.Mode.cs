@@ -26,6 +26,18 @@ namespace Barotrauma
             : Screen.Selected is GameScreen || DefaultWorldRunsInBackground;
 
         /// <summary>
+        /// True when this world is shown in any editor screen (submarine, character, level, particle, sprite, event editors).
+        /// Use it instead of <c>Screen.Selected.IsEditor</c> / <c>Screen.Selected is { IsEditor: true }</c>
+        /// when the check is about the world (how entities behave), not about the UI being displayed.
+        /// For the default context this is exactly <c>Screen.Selected is { IsEditor: true }</c>, except while the default world
+        /// is a round running in the background of the in-round editor (then false: the round is not in an editor).
+        /// For a context with an explicit kind: true for Editor worlds.
+        /// </summary>
+        public bool IsInEditorScreen => fixedKind is WorldContextKind kind
+            ? kind == WorldContextKind.Editor
+            : Screen.Selected is { IsEditor: true } && !DefaultWorldRunsInBackground;
+
+        /// <summary>
         /// True while the default world is a game round that keeps running in the background,
         /// while another screen (e.g. the in-round submarine editor) is displayed in another world.
         /// The default world then stays a game world being played, whatever screen is selected.
