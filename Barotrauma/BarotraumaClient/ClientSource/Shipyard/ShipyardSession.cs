@@ -18,6 +18,12 @@ namespace Barotrauma
 
         private static bool openRequested, closeRequested;
 
+        /// <summary>
+        /// True while the round's world is being updated in the background of the editor.
+        /// The round must not read player input then (T41).
+        /// </summary>
+        public static bool IsRoundInBackground => Active is { } session && WorldContext.Current == session.GameContext;
+
         /// <summary>The world of the round, which keeps running in the background.</summary>
         public WorldContext GameContext { get; }
 

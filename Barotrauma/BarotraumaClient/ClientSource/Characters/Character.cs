@@ -299,7 +299,8 @@ namespace Barotrauma
         /// </summary>
         public void ControlLocalPlayer(float deltaTime, Camera cam, bool moveCam = true)
         {
-            if (DisableControls || GUI.InputBlockingMenuOpen || ConversationAction.IsDialogOpen)
+// MODIFIED (two worlds): T41, the round gets no player input while the in-round editor is open
+            if (DisableControls || GUI.InputBlockingMenuOpen || ConversationAction.IsDialogOpen || ShipyardSession.IsRoundInBackground)
             {
                 foreach (Key key in keys)
                 {
@@ -461,7 +462,7 @@ namespace Barotrauma
                 DoInteractionUpdate(deltaTime, mouseSimPos);
             }
 
-            if (!GUI.InputBlockingMenuOpen)
+            if (!GUI.InputBlockingMenuOpen && !ShipyardSession.IsRoundInBackground) // MODIFIED (two worlds): T41
             {
                 if (SelectedItem != null &&
                     (SelectedItem.ActiveHUDs.Any(ic => ic.GuiFrame != null && ic.CloseByClickingOutsideGUIFrame && HUD.CloseHUD(ic.GuiFrame.Rect)) ||
@@ -499,7 +500,8 @@ namespace Barotrauma
             ControlLocalPlayer(deltaTime, cam);
 
             Lights.LightManager.ViewTarget = this;
-            CharacterHUD.Update(deltaTime, this, cam);
+// MODIFIED (two worlds): T41, the round gets no player input while the in-round editor is open
+            if (!ShipyardSession.IsRoundInBackground) { CharacterHUD.Update(deltaTime, this, cam); }
             
             if (hudProgressBars.Any())
             {

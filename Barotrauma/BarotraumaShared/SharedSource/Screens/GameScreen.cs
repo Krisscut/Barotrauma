@@ -120,7 +120,7 @@ namespace Barotrauma
 
 
 #if DEBUG && CLIENT
-            if (GameMain.GameSession != null && !DebugConsole.IsOpen && GUI.KeyboardDispatcher.Subscriber == null)
+            if (GameMain.GameSession != null && !DebugConsole.IsOpen && GUI.KeyboardDispatcher.Subscriber == null && !ShipyardSession.IsRoundInBackground) // MODIFIED (two worlds): T41
             {
                 if (GameMain.GameSession.Level != null && GameMain.GameSession.Submarine != null)
                 {
@@ -184,7 +184,7 @@ namespace Barotrauma
             sw.Stop();
             GameMain.PerformanceCounter.AddElapsedTicks("Update:Level", sw.ElapsedTicks);
 
-            if (Character.Controlled is { } controlled)
+            if (Character.Controlled is { } controlled && !ShipyardSession.IsRoundInBackground) // MODIFIED (two worlds): T41, item HUDs read input
             {
                 if (controlled.SelectedItem != null && controlled.CanInteractWith(controlled.SelectedItem))
                 {
@@ -257,9 +257,13 @@ namespace Barotrauma
                 cam.TargetPos = targetPos;
             }
 
-            cam.MoveCamera((float)deltaTime, allowZoom: GUI.MouseOn == null && !Inventory.IsMouseOnInventory);
+            // MODIFIED (two worlds): T41, the background round's camera does not move or zoom from input (Select puts it back on the character)
+            if (!ShipyardSession.IsRoundInBackground)
+            {
+                cam.MoveCamera((float)deltaTime, allowZoom: GUI.MouseOn == null && !Inventory.IsMouseOnInventory);
 
-            Character.Controlled?.UpdateLocalCursor(cam);
+                Character.Controlled?.UpdateLocalCursor(cam);
+            }
 #endif
 
             foreach (Submarine sub in Submarine.Loaded)
