@@ -1004,7 +1004,7 @@ Barotrauma;Barotrauma.StatusEffect;ActiveLoopingSounds;HashSet<StatusEffect>;rea
 Barotrauma;Barotrauma.StatusEffect;DurationList;List<DurationListElement>;readonly;field;public;both;world;T18;orchestrator: active effects on entities;moved;todo
 Barotrauma;Barotrauma.StatusEffect;FieldNames;ImmutableHashSet<Identifier>;readonly;field;private;both;content;;reflection cache;
 Barotrauma;Barotrauma.StatusEffect;LastMuffleCheckTime;Double;;field;private;client;process;;timing of sound muffle check;
-Barotrauma;Barotrauma.StatusEffect;intervalsToRemove;List<Entity>;readonly;field;private;both;scratch;;cleared before each use in interval cleanup;
+Barotrauma;Barotrauma.StatusEffect;threadIntervalsToRemove;List<Entity>;;field;private;both;scratch;;cleared before each use in interval cleanup (ThreadStatic since T25);
 Barotrauma.Steam;Barotrauma.Steam.RemoteStorageHelper;DebugPrefix;String;readonly;field;public;both;process;;;
 Barotrauma.Steam;Barotrauma.Steam.RemoteStorageHelper;SteamColor;Color;readonly;field;public;both;process;;;
 Barotrauma.Steam;Barotrauma.Steam.SteamManager;NetworkingDebugLog;Boolean;;property;private;client;process;;;
@@ -1068,9 +1068,9 @@ Barotrauma;Barotrauma.Submarine;LockX;Boolean;;field;public;both;process;;debug 
 Barotrauma;Barotrauma.Submarine;LockY;Boolean;;field;public;both;process;;debug console toggle;
 Barotrauma;Barotrauma.Submarine;MainSubs;Submarine[];readonly;field;public;both;world;T15;main submarines of the round;moved
 Barotrauma;Barotrauma.Submarine;Unloading;Boolean;;property;private;both;world;T15;flag set while the loaded submarines are unloaded;moved
-Barotrauma;Barotrauma.Submarine;bodies;List<Body>;readonly;field;private;both;scratch;;cleared at start of PickBodies;
-Barotrauma;Barotrauma.Submarine;bodyDist;Dictionary<Body,Single>;readonly;field;private;both;scratch;;cleared at start of PickBodies;
-Barotrauma;Barotrauma.Submarine;checkSubmarineBorders;HashSet<Submarine>;readonly;field;private;both;scratch;;cleared before use in border check;
+Barotrauma;Barotrauma.Submarine;threadBodies;List<Body>;;field;private;both;scratch;;cleared at start of PickBodies (ThreadStatic since T25);
+Barotrauma;Barotrauma.Submarine;threadBodyDist;Dictionary<Body,Single>;;field;private;both;scratch;;cleared at start of PickBodies (ThreadStatic since T25);
+Barotrauma;Barotrauma.Submarine;threadCheckSubmarineBorders;HashSet<Submarine>;;field;private;both;scratch;;cleared before use in border check (ThreadStatic since T25);
 Barotrauma;Barotrauma.Submarine;depthSortedDamageable;List<Structure>;readonly;field;private;client;scratch;;cleared before use in damage effect drawing;
 Barotrauma;Barotrauma.Submarine;lastPickedFixture;Fixture;;field;private;both;scratch;;overwritten by every raycast;
 Barotrauma;Barotrauma.Submarine;lastPickedFraction;Single;;field;private;both;scratch;;overwritten by every raycast;

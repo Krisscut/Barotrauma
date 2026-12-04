@@ -1,0 +1,5 @@
+Barotrauma/BarotraumaShared/SharedSource/Map/Submarine.cs
+Barotrauma/BarotraumaShared/SharedSource/StatusEffects/StatusEffect.cs
+docs/two-worlds/static-inventory.csv
+docs/two-worlds/scopes/T25.txt
+docs/two-worlds/reports/T25.md

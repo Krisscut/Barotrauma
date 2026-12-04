@@ -1878,7 +1878,10 @@ namespace Barotrauma
             }
         }
 
-        private static readonly List<Entity> intervalsToRemove = new List<Entity>();
+        // MODIFIED (two worlds): thread-static, OnSpawn effects also run on the round-loading worker thread (see docs/two-worlds/reports/T23.md)
+        [ThreadStatic]
+        private static List<Entity> threadIntervalsToRemove;
+        private static List<Entity> intervalsToRemove => threadIntervalsToRemove ??= new List<Entity>();
 
         public bool ShouldWaitForInterval(Entity entity, float deltaTime)
         {

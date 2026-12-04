@@ -115,9 +115,14 @@ namespace Barotrauma
             }
         }
 
+        // MODIFIED (two worlds): thread-static, the round-loading worker thread also picks bodies (see docs/two-worlds/reports/T23.md)
+        [ThreadStatic]
         private static Vector2 lastPickedPosition;
+        [ThreadStatic]
         private static float lastPickedFraction;
+        [ThreadStatic]
         private static Fixture lastPickedFixture;
+        [ThreadStatic]
         private static Vector2 lastPickedNormal;
 
         private Vector2 prevPosition;
@@ -512,7 +517,10 @@ namespace Barotrauma
             }
         }
 
-        private static readonly HashSet<Submarine> checkSubmarineBorders = new HashSet<Submarine>();
+        // MODIFIED (two worlds): thread-static, GetDockedBorders is also called on the round-loading worker thread (see docs/two-worlds/reports/T23.md)
+        [ThreadStatic]
+        private static HashSet<Submarine> threadCheckSubmarineBorders;
+        private static HashSet<Submarine> checkSubmarineBorders => threadCheckSubmarineBorders ??= new HashSet<Submarine>();
 
         /// <summary>
         /// Returns a rect that contains the borders of this sub and all subs docked to it, excluding outposts
@@ -979,8 +987,13 @@ namespace Barotrauma
             return closestBody;
         }
 
-        private static readonly Dictionary<Body, float> bodyDist = new Dictionary<Body, float>();
-        private static readonly List<Body> bodies = new List<Body>();
+        // MODIFIED (two worlds): thread-static, the round-loading worker thread also picks bodies (see docs/two-worlds/reports/T23.md)
+        [ThreadStatic]
+        private static Dictionary<Body, float> threadBodyDist;
+        [ThreadStatic]
+        private static List<Body> threadBodies;
+        private static Dictionary<Body, float> bodyDist => threadBodyDist ??= new Dictionary<Body, float>();
+        private static List<Body> bodies => threadBodies ??= new List<Body>();
 
         public static float LastPickedBodyDist(Body body)
         {
