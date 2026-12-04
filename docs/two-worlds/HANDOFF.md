@@ -17,13 +17,14 @@ How it works: all static "world" state (entities, hulls, characters, submarines,
 
 | What | Where |
 |---|---|
-| Feasibility study and design (French) | `docs/two-worlds/design/feasibility-and-plan.fr.md` |
-| Plan of all waves and tasks (French) | `docs/two-worlds/design/task-plan.fr.md` |
+| Feasibility study and design | `docs/two-worlds/design/feasibility-and-plan.md` |
+| Plan of all waves and tasks | `docs/two-worlds/design/task-plan.md` |
 | Conventions (comments, licence notice, rules) | `docs/two-worlds/conventions.md` |
 | Task cards given to the subagents | `docs/two-worlds/tasks/` (`WAVEn-COMMON.md` + `Tnn.md`) |
 | Allowed files per task | `docs/two-worlds/scopes/` |
 | Report of each task (what changed, open points) | `docs/two-worlds/reports/` |
-| Inventory of every static field (required by a test) | `docs/two-worlds/static-inventory.csv` |
+| Inventory of every static field (required by a test) | `docs/two-worlds/static-inventory.csv` (raw dumps and guide in `inventory/`) |
+| Tool that dumped the static fields from the built assemblies | `scripts/two-worlds/staticdump/` (`dotnet run -- <assembly.dll> <label>`) |
 | Wave 4 playtest checklist | `docs/two-worlds/playtest/WAVE4-CHECKLIST.md` |
 
 ## Status
@@ -57,6 +58,7 @@ Branch `two-worlds/main` on `origin` (Krisscut/Barotrauma). Waves 0 to 4 are don
 - `AfflictionPrefab` effects are reloaded from outside after a test (`GameSession.cs` was out of scope).
 - `TaskPool` callback context, `async`/`await` scopes: only the known cases are handled.
 - Performance cost of `WorldContext.Current` not measured.
+- T24 (headless end-to-end test: step one of two worlds, check the other did not move) was not done. T20's isolation tests only cover loading and unloading.
 
 ## Rules
 
