@@ -12,7 +12,8 @@ namespace Barotrauma
 {
     public partial class Gap : MapEntity, ISerializableEntity
     {
-        public static List<Gap> GapList = new List<Gap>();
+        // MODIFIED (two worlds): moved to WorldContext.MapEntities
+        public static List<Gap> GapList { get => WorldContext.Current.GapList; set => WorldContext.Current.GapList = value; }
 
         const float MaxFlowForce = 500.0f;
 

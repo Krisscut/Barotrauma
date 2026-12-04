@@ -11,7 +11,8 @@ namespace Barotrauma
 {
     public abstract partial class MapEntity : Entity, ISpatialEntity
     {
-        public readonly static List<MapEntity> MapEntityList = new List<MapEntity>();
+        // MODIFIED (two worlds): moved to WorldContext.MapEntities
+        public static List<MapEntity> MapEntityList => WorldContext.Current.MapEntityList;
 
         public readonly MapEntityPrefab Prefab;
 
@@ -85,7 +86,8 @@ namespace Barotrauma
         //the position and dimensions of the entity
         protected Rectangle rect;
 
-        protected static readonly HashSet<MapEntity> highlightedEntities = new HashSet<MapEntity>();
+        // MODIFIED (two worlds): moved to WorldContext.MapEntities
+        protected static HashSet<MapEntity> highlightedEntities => WorldContext.Current.HighlightedEntities;
 
         public static IEnumerable<MapEntity> HighlightedEntities => highlightedEntities;
 
@@ -672,7 +674,8 @@ namespace Barotrauma
         /// <summary>
         /// List used for shuffling the gaps in UpdateAll without having to instantiate a new collection
         /// </summary>
-        private static readonly List<Gap> gapUpdateList = new List<Gap>();
+        // MODIFIED (two worlds): moved to WorldContext.MapEntities
+        private static List<Gap> gapUpdateList => WorldContext.Current.GapUpdateList;
 
         /// <summary>
         /// Call Update() on every object in Entity.list

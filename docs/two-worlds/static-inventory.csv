@@ -467,7 +467,7 @@ Barotrauma;Barotrauma.GameSettings;OnGameMainHasLoaded;Action;;field;public;clie
 Barotrauma;Barotrauma.GameSettings;currentConfig;Config;;field;private;both;process;;;
 Barotrauma;Barotrauma.GameSettings.Config.GraphicsSettings;MinSupportedResolution;Point;readonly;field;public;both;process;;;
 Barotrauma;Barotrauma.GameSettings.Config.KeyMapping;DefaultsQwerty;ImmutableDictionary<InputType,KeyOrMouse>;readonly;field;private;client;content;;;
-Barotrauma;Barotrauma.Gap;GapList;List<Gap>;;field;public;both;world;T11;gaps add themselves in ctor, removed in Remove();todo
+Barotrauma;Barotrauma.Gap;GapList;List<Gap>;;field;public;both;world;T11;gaps add themselves in ctor, removed in Remove();moved
 Barotrauma;Barotrauma.Gap;ShowGaps;Boolean;;field;public;both;ui;;;
 Barotrauma;Barotrauma.Gap;checkedHulls;HashSet<Hull>;readonly;field;private;both;scratch;;cleared at start of SimulateWaterFlowFromOutsideToConnectedHulls;
 Barotrauma;Barotrauma.GraphicsQuad;basicEffect;BasicEffect;;field;private;client;ui;;;
@@ -509,8 +509,8 @@ Barotrauma;Barotrauma.HintManager;TimeStoppedInteracting;Double;;property;privat
 Barotrauma;Barotrauma.Homoglyphs;homoglyphs;UInt32[][];readonly;field;private;both;content;;;
 Barotrauma;Barotrauma.Hull;EditFire;Boolean;;field;public;both;editor;;editor/debug toggle reset when entering editor;
 Barotrauma;Barotrauma.Hull;EditWater;Boolean;;field;public;both;editor;;editor/debug toggle reset when entering editor;
-Barotrauma;Barotrauma.Hull;EntityGrids;List<EntityGrid>;readonly;field;public;both;world;T11;spatial grids of entities per submarine, cleared in Entity.RemoveAll;todo
-Barotrauma;Barotrauma.Hull;HullList;List<Hull>;readonly;field;public;both;world;T11;hulls add themselves in ctor, removed in Remove();todo
+Barotrauma;Barotrauma.Hull;EntityGrids;List<EntityGrid>;readonly;field;public;both;world;T11;spatial grids of entities per submarine, cleared in Entity.RemoveAll;moved
+Barotrauma;Barotrauma.Hull;HullList;List<Hull>;readonly;field;public;both;world;T11;hulls add themselves in ctor, removed in Remove();moved
 Barotrauma;Barotrauma.Hull;ShowHulls;Boolean;;field;public;both;editor;;editor/debug toggle reset when entering editor;
 Barotrauma;Barotrauma.Hull;WaveDampening;Single;;field;public;both;process;;tunable simulation constants set from debug console;
 Barotrauma;Barotrauma.Hull;WaveSpread;Single;;field;public;both;process;;tunable simulation constants set from debug console;
@@ -703,7 +703,7 @@ Barotrauma.MapCreatures.Behavior;Barotrauma.MapCreatures.Behavior.BallastFloraBe
 Barotrauma.MapCreatures.Behavior;Barotrauma.MapCreatures.Behavior.BallastFloraBehavior;_entityList;List<BallastFloraBehavior>;readonly;field;private;both;world;T14;behaviors add/remove themselves;todo
 Barotrauma;Barotrauma.MapEntity;CopiedList;List<MapEntity>;;field;public;client;editor;;editor selection/editing state;
 Barotrauma;Barotrauma.MapEntity;FilteredSelectedList;List<MapEntity>;;property;private;client;editor;;editor selection/editing state;
-Barotrauma;Barotrauma.MapEntity;MapEntityList;List<MapEntity>;readonly;field;public;both;world;T11;map entities add themselves in ctor, removed in Remove();todo
+Barotrauma;Barotrauma.MapEntity;MapEntityList;List<MapEntity>;readonly;field;public;both;world;T11;map entities add themselves in ctor, removed in Remove();moved
 Barotrauma;Barotrauma.MapEntity;Resizing;Boolean;;property;private;client;editor;;editor selection/editing state;
 Barotrauma;Barotrauma.MapEntity;SelectedList;HashSet<MapEntity>;;property;private;client;editor;;editor selection/editing state;
 Barotrauma;Barotrauma.MapEntity;SelectionChanged;Boolean;;field;public;client;editor;;editor selection/editing state;
@@ -711,9 +711,9 @@ Barotrauma;Barotrauma.MapEntity;ShowLinks;Boolean;;field;public;client;ui;;;
 Barotrauma;Barotrauma.MapEntity;disableSelect;Boolean;;field;private;client;editor;;editor selection/editing state;
 Barotrauma;Barotrauma.MapEntity;editingHUD;GUIComponent;;field;protected;client;editor;;editor selection/editing state;
 Barotrauma;Barotrauma.MapEntity;entityMovementNudge;Vector2;;field;private;client;editor;;editor selection/editing state;
-Barotrauma;Barotrauma.MapEntity;gapUpdateList;List<Gap>;readonly;field;private;both;world;T11;gaps in update list maintained persistently;todo
+Barotrauma;Barotrauma.MapEntity;gapUpdateList;List<Gap>;readonly;field;private;both;world;T11;gaps in update list maintained persistently;moved
 Barotrauma;Barotrauma.MapEntity;highlightTimer;Single;;field;private;client;editor;;editor selection/editing state;
-Barotrauma;Barotrauma.MapEntity;highlightedEntities;HashSet<MapEntity>;readonly;field;protected;both;world;T11;entities add/remove themselves via IsHighlighted;todo
+Barotrauma;Barotrauma.MapEntity;highlightedEntities;HashSet<MapEntity>;readonly;field;protected;both;world;T11;entities add/remove themselves via IsHighlighted;moved
 Barotrauma;Barotrauma.MapEntity;highlightedInEditorList;List<MapEntity>;;field;private;client;editor;;editor selection/editing state;
 Barotrauma;Barotrauma.MapEntity;highlightedListBox;GUIListBox;;field;private;client;editor;;editor selection/editing state;
 Barotrauma;Barotrauma.MapEntity;keyDelay;Single;;field;private;client;editor;;editor selection/editing state;
@@ -1038,7 +1038,7 @@ Barotrauma;Barotrauma.StructSerialization;deserializeMethods;ImmutableDictionary
 Barotrauma;Barotrauma.StructSerialization;serializeMethods;ImmutableDictionary<Type,MethodInfo>;readonly;field;private;both;content;;;
 Barotrauma;Barotrauma.Structure;ShowStructures;Boolean;;field;public;client;ui;;debug/editor display toggle;
 Barotrauma;Barotrauma.Structure;ShowWalls;Boolean;;field;public;client;ui;;debug/editor display toggle;
-Barotrauma;Barotrauma.Structure;WallList;List<Structure>;;field;public;both;world;T11;structures add themselves in ctor and remove in Remove();todo
+Barotrauma;Barotrauma.Structure;WallList;List<Structure>;;field;public;both;world;T11;structures add themselves in ctor and remove in Remove();moved
 Barotrauma;Barotrauma.Structure;explosionOnBroken;Explosion;;field;private;both;content;;lazily built shared Explosion template;
 Barotrauma;Barotrauma.StructurePrefab;Prefabs;PrefabCollection<StructurePrefab>;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.SubEditorScreen;AutoSaveInfo;XDocument;;field;public;client;editor;;;
@@ -1276,7 +1276,7 @@ Barotrauma;Barotrauma.WaterRenderer;DistortionStrength;Vector2;;field;public;cli
 Barotrauma;Barotrauma.WaterRenderer;Instance;WaterRenderer;;field;public;client;ui;;;
 Barotrauma;Barotrauma.WayPoint;ShowSpawnPoints;Boolean;;field;public;both;content;;editor/debug display;
 Barotrauma;Barotrauma.WayPoint;ShowWayPoints;Boolean;;field;public;both;content;;editor/debug display;
-Barotrauma;Barotrauma.WayPoint;WayPointList;List<WayPoint>;;field;public;both;world;T11;waypoints add themselves in ctor and remove in Remove();todo
+Barotrauma;Barotrauma.WayPoint;WayPointList;List<WayPoint>;;field;public;both;world;T11;waypoints add themselves in ctor and remove in Remove();moved
 Barotrauma;Barotrauma.WayPoint;iconSprites;Dictionary<String,Sprite>;;field;private;client;content;;editor/debug display;
 Barotrauma;Barotrauma.Widget;SelectedWidgets;List<Widget>;;field;public;client;ui;;;
 Barotrauma;Barotrauma.Widget;multiselect;Boolean;;field;private;client;ui;;;

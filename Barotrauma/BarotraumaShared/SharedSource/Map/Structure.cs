@@ -47,7 +47,8 @@ namespace Barotrauma
     public partial class Structure : MapEntity, IDamageable, IServerSerializable, ISerializableEntity
     {
         public const int WallSectionSize = 96;
-        public static List<Structure> WallList = new List<Structure>();
+        // MODIFIED (two worlds): moved to WorldContext.MapEntities
+        public static List<Structure> WallList { get => WorldContext.Current.WallList; set => WorldContext.Current.WallList = value; }
 
         const float LeakThreshold = 0.1f;
         const float BigGapThreshold = 0.7f;

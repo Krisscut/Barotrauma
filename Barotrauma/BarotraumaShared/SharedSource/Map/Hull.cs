@@ -113,8 +113,10 @@ namespace Barotrauma
 
     public partial class Hull : MapEntity, ISerializableEntity, IServerSerializable
     {
-        public readonly static List<Hull> HullList = new List<Hull>();
-        public readonly static List<EntityGrid> EntityGrids = new List<EntityGrid>();
+        // MODIFIED (two worlds): moved to WorldContext.MapEntities
+        public static List<Hull> HullList => WorldContext.Current.HullList;
+        // MODIFIED (two worlds): moved to WorldContext.MapEntities
+        public static List<EntityGrid> EntityGrids => WorldContext.Current.EntityGrids;
 
         public static bool ShowHulls = true;
 

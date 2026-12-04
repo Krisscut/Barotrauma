@@ -15,7 +15,8 @@ namespace Barotrauma
 
     public partial class WayPoint : MapEntity
     {
-        public static List<WayPoint> WayPointList = new List<WayPoint>();
+        // MODIFIED (two worlds): moved to WorldContext.MapEntities
+        public static List<WayPoint> WayPointList { get => WorldContext.Current.WayPointList; set => WorldContext.Current.WayPointList = value; }
 
         public static bool ShowWayPoints = true, ShowSpawnPoints = true;
 
