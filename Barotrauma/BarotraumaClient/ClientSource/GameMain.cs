@@ -77,7 +77,12 @@ namespace Barotrauma
 
         public static CampaignEndScreen CampaignEndScreen;
 
-        public static Lights.LightManager LightManager;
+        // MODIFIED (two worlds): moved to WorldContext.Physics
+        public static Lights.LightManager LightManager
+        {
+            get => WorldContext.Current.LightManager;
+            set => WorldContext.Current.LightManager = value;
+        }
 
         public static Sounds.SoundManager SoundManager;
 
@@ -100,9 +105,19 @@ namespace Barotrauma
             }
         }
 
-        public static ParticleManager ParticleManager;
+        // MODIFIED (two worlds): moved to WorldContext.Physics
+        public static ParticleManager ParticleManager
+        {
+            get => WorldContext.Current.ParticleManager;
+            set => WorldContext.Current.ParticleManager = value;
+        }
 
-        private static World world;
+        // MODIFIED (two worlds): moved to WorldContext.Physics
+        private static World world
+        {
+            get => WorldContext.Current.PhysicsWorld;
+            set => WorldContext.Current.PhysicsWorld = value;
+        }
         public static World World
         {
             get

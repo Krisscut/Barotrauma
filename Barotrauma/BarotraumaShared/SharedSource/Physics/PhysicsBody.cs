@@ -94,10 +94,12 @@ namespace Barotrauma
         public const float MinDensity = 0.01f;
         public const float DefaultAngularDamping = 5.0f;
 
-        private static readonly List<PhysicsBody> list = new List<PhysicsBody>(2000);
+        // MODIFIED (two worlds): moved to WorldContext.Physics
+        private static List<PhysicsBody> list => WorldContext.Current.PhysicsBodies;
         public static List<PhysicsBody> List => list;
 
-        private static readonly List<PhysicsBody> activeBodyList = new List<PhysicsBody>(1000);
+        // MODIFIED (two worlds): moved to WorldContext.Physics
+        private static List<PhysicsBody> activeBodyList => WorldContext.Current.ActivePhysicsBodies;
 
         /// <summary>
         /// List of bodies that are active and non-static

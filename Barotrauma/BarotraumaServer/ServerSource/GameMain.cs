@@ -21,7 +21,12 @@ namespace Barotrauma
         public static bool IsSingleplayer => NetworkMember == null;
         public static bool IsMultiplayer => NetworkMember != null;
 
-        private static World world;
+        // MODIFIED (two worlds): moved to WorldContext.Physics
+        private static World world
+        {
+            get => WorldContext.Current.PhysicsWorld;
+            set => WorldContext.Current.PhysicsWorld = value;
+        }
         public static World World
         {
             get
