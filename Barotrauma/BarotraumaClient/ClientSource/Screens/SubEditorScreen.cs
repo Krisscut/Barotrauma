@@ -1237,6 +1237,20 @@ namespace Barotrauma
 
             backedUpSubInfo = new SubmarineInfo(MainSub);
 
+            // MODIFIED (two worlds): in the in-round editor, the test runs in a third world and the edited design is left untouched
+            // (no backup, no reload of the design at the end of the test), see ShipyardSession / ShipyardTest
+            if (ShipyardSession.Active != null)
+            {
+                var testDesign = backedUpSubInfo;
+                backedUpSubInfo = null;
+                var testLayers = Layers.Select(kvp => (kvp.Key.ToIdentifier(), kvp.Value.IsVisible)).ToList();
+                ShipyardSession.RequestTest(new ShipyardTestRequest(
+                    testDesign,
+                    testDesign.OutpostModuleInfo != null ? new SubmarineInfo(MainSub) : null,
+                    testLayers));
+                return true;
+            }
+
             GameSession gameSession = new GameSession(backedUpSubInfo, CampaignDataPath.Empty, GameModePreset.TestMode, CampaignSettings.Empty, null);
             
             // if testing an outpost module, we will generate an entire outpost in place of the main submarine down the line

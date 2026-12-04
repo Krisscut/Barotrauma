@@ -23,11 +23,23 @@ namespace Barotrauma
         private double physicsTime;
 
 #if CLIENT
-        private readonly Camera cam;
+        private Camera cam; // MODIFIED (two worlds): not readonly, see SwapCamera
 
         public override Camera Cam
         {
             get { return cam; }
+        }
+
+        /// <summary>
+        /// MODIFIED (two worlds): makes the screen work with another camera and returns the previous one.
+        /// Used by the in-round editor (ShipyardSession): the round running in the background and a submarine test
+        /// displayed in this screen each have their own camera, so that updating one never moves the other.
+        /// </summary>
+        internal Camera SwapCamera(Camera newCamera)
+        {
+            var previous = cam;
+            cam = newCamera;
+            return previous;
         }
 #elif SERVER
         public override Camera Cam

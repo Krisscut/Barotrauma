@@ -93,9 +93,22 @@ namespace Barotrauma
         private static GameSession gameSession;
         public static GameSession GameSession
         {
-            get { return gameSession; }
+            // MODIFIED (two worlds): a world with a session of its own (submarine test in the in-round editor) does not see the process-wide session
+            get { return WorldContext.Current.OverridesGameSession ? WorldContext.Current.GameSessionOverride : gameSession; }
             set
             {
+                var context = WorldContext.Current;
+                if (context.OverridesGameSession)
+                {
+                    var previousOverride = context.GameSessionOverride;
+                    if (previousOverride == value) { return; }
+                    if (previousOverride?.GameMode != null && previousOverride.GameMode != value?.GameMode)
+                    {
+                        previousOverride.GameMode.Remove();
+                    }
+                    context.GameSessionOverride = value;
+                    return;
+                }
                 if (gameSession == value) { return; }
                 if (gameSession?.GameMode != null && gameSession.GameMode != value?.GameMode)
                 {
@@ -879,6 +892,10 @@ namespace Barotrauma
                         ConnectCommand = Option<ConnectCommand>.None();
                     }
 
+                    // MODIFIED (two worlds): while a submarine is tested from the in-round editor, the test world is the foreground world
+                    // (its session, its controlled character): sounds, Esc / pause menu and pausing work in it
+                    using var foregroundWorld = ShipyardSession.EnterForegroundWorld();
+
                     SoundPlayer.Update((float)Timing.Step);
 
                     if ((PlayerInput.KeyDown(Keys.LeftControl) || PlayerInput.KeyDown(Keys.RightControl))
@@ -919,7 +936,7 @@ namespace Barotrauma
                         }
                         else if (GameSession.IsTabMenuOpen)
                         {
-                            gameSession.ToggleTabMenu();
+                            GameSession.ToggleTabMenu(); // MODIFIED (two worlds): the session of the current world
                         }
                         else if (GUIMessageBox.VisibleBox is GUIMessageBox { UserData: "bugreporter" })
                         {
@@ -1217,6 +1234,9 @@ namespace Barotrauma
 
         public static void QuitToMainMenu(bool save)
         {
+            // MODIFIED (two worlds): the in-round editor (and a submarine test) is closed first, between two update steps
+            if (ShipyardSession.RequestQuitToMainMenu(save)) { return; }
+
             CreatureMetrics.Save();
             if (save)
             {

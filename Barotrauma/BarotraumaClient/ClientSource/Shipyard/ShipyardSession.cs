@@ -1,6 +1,7 @@
 #nullable enable
 // MODIFIED: "two worlds" fork. This file is not part of the original Barotrauma source.
 using Barotrauma.Particles;
+using System;
 using System.Xml.Linq;
 
 namespace Barotrauma
@@ -32,6 +33,19 @@ namespace Barotrauma
 
         /// <summary>The design of the submarine when the session was opened (as saved in the round world).</summary>
         public XElement InitialDesign { get; }
+
+        /// <summary>
+        /// The submarine test that is running, if any. It runs in a third world, in the game screen,
+        /// while the round keeps running in the background and the editor's world is left alone.
+        /// </summary>
+        private ShipyardTest? test;
+
+        private ShipyardTestRequest? pendingTest;
+        private bool testEndRequested;
+        private bool? pendingQuitToMainMenu;
+
+        /// <summary>The world of the submarine test that is running, or null.</summary>
+        public WorldContext? TestContext => test?.Context;
 
         private ShipyardSession(WorldContext gameContext, WorldContext editorContext, XElement initialDesign)
         {
@@ -70,16 +84,65 @@ namespace Barotrauma
             closeRequested = true;
         }
 
+        /// <summary>Asks to test a submarine in a third world. Done between two update steps. Does nothing while a test is running or requested.</summary>
+        public static void RequestTest(ShipyardTestRequest request)
+        {
+            if (Active == null || Active.test != null || Active.pendingTest != null) { return; }
+            Active.pendingTest = request;
+        }
+
+        /// <summary>Asks to end the submarine test and go back to the editor. Done between two update steps.</summary>
+        public static void RequestEndTest()
+        {
+            if (Active?.test == null) { return; }
+            Active.testEndRequested = true;
+        }
+
+        /// <summary>
+        /// While a session is open, quitting to the main menu first ends the test and closes the session (between two update steps),
+        /// then quits. Returns true when the quit has been deferred, false when no session is open (quit right away).
+        /// </summary>
+        public static bool RequestQuitToMainMenu(bool save)
+        {
+            if (Active == null) { return false; }
+            Active.pendingQuitToMainMenu = save;
+            closeRequested = true;
+            return true;
+        }
+
+        /// <summary>
+        /// The world in which input, sounds, pausing and the pause menu work: the world of the submarine test while one is running,
+        /// otherwise the current world (nothing changes without a test).
+        /// </summary>
+        public static WorldContext.Scope EnterForegroundWorld() => WorldContext.Enter(Active?.test?.Context ?? WorldContext.Current);
+
         /// <summary>
         /// Opens or closes the session if requested. Called by the main loop at the start of each update step,
         /// outside of any world scope.
         /// </summary>
         public static void ProcessRequests()
         {
+            if (Active is { } session)
+            {
+                // a test ends before anything else (when asked, or when the session is closed or the game is quit)
+                if (session.test != null && (session.testEndRequested || closeRequested))
+                {
+                    session.EndTest();
+                }
+                session.testEndRequested = false;
+                if (session.test == null && session.pendingTest != null)
+                {
+                    var request = session.pendingTest;
+                    session.pendingTest = null;
+                    if (!closeRequested) { session.StartTest(request); }
+                }
+            }
             if (closeRequested)
             {
                 closeRequested = false;
+                bool? quitAfterClose = Active?.pendingQuitToMainMenu;
                 Active?.Close();
+                if (quitAfterClose.HasValue) { GameMain.QuitToMainMenu(quitAfterClose.Value); }
             }
             if (openRequested)
             {
@@ -95,17 +158,96 @@ namespace Barotrauma
         public WorldContext? ContextFor(Screen screen)
         {
             if (screen == GameMain.SubEditorScreen) { return EditorContext; }
-            if (screen == GameMain.GameScreen) { return GameContext; }
+            // while a submarine is tested, the game screen displays the test world, not the round
+            if (screen == GameMain.GameScreen) { return test?.Context ?? GameContext; }
             return null;
         }
 
-        /// <summary>Updates the round's world, which keeps running while the editor is displayed.</summary>
+        /// <summary>Updates the round's world, which keeps running while the editor (or a submarine test) is displayed.</summary>
         public void UpdateGameWorld(double deltaTime)
         {
             using (WorldContext.Enter(GameContext))
             {
-                GameMain.GameScreen.Update(deltaTime);
+                if (test == null)
+                {
+                    GameMain.GameScreen.Update(deltaTime);
+                    return;
+                }
+                // the game screen shows the test: the round is updated with the camera it had before the test,
+                // so that it never moves the camera of the test
+                var testCamera = GameMain.GameScreen.SwapCamera(test.RoundCamera);
+                try
+                {
+                    GameMain.GameScreen.Update(deltaTime);
+                }
+                finally
+                {
+                    GameMain.GameScreen.SwapCamera(testCamera);
+                }
             }
+        }
+
+        private void StartTest(ShipyardTestRequest request)
+        {
+            var roundCamera = GameMain.GameScreen.Cam;
+            var newTest = new ShipyardTest(roundCamera);
+            GameMain.GameScreen.SwapCamera(newTest.Camera);
+            test = newTest; // from now on the game screen works in the test world
+            DebugConsole.NewMessage($"Shipyard: testing \"{request.Design.Name}\" in world \"{newTest.Context.Name}\" while the round keeps running.");
+
+            bool started = false;
+            try
+            {
+                started = newTest.Begin(request);
+            }
+            catch (Exception e)
+            {
+                DebugConsole.ThrowError("Failed to start the submarine test.", e);
+            }
+            if (!started)
+            {
+                DebugConsole.ThrowError("The submarine test could not be started, going back to the editor.");
+                EndTest();
+            }
+        }
+
+        /// <summary>Ends the submarine test: back to the editor (with its design as it was), the campaign's round untouched.</summary>
+        private void EndTest()
+        {
+            var endedTest = test;
+            if (endedTest == null) { return; }
+
+            try { endedTest.EndRoundIfRunning(); }
+            catch (Exception e) { DebugConsole.ThrowError("Error while ending the submarine test round.", e); }
+
+            try { endedTest.UnloadEntities(); }
+            catch (Exception e) { DebugConsole.ThrowError("Error while unloading the submarine test world.", e); }
+
+            try
+            {
+                // the game screen is deselected in the test world (still set, see ContextFor), the editor is selected in its own world.
+                // Its design is not reloaded: the test never touched it.
+                using (WorldContext.Enter(EditorContext))
+                {
+                    GameMain.SubEditorScreen.Select(enableAutoSave: false, useBackupSubmarineInfo: false);
+                }
+            }
+            catch (Exception e) { DebugConsole.ThrowError("Error while going back to the editor.", e); }
+
+            try { endedTest.ReleaseResources(); }
+            catch (Exception e) { DebugConsole.ThrowError("Error while releasing the submarine test world.", e); }
+
+            test = null;
+            testEndRequested = false;
+            GameMain.GameScreen.SwapCamera(endedTest.RoundCamera);
+            endedTest.Context.Dispose();
+
+            // ending the test round cleared the effects of all afflictions (GameSession.EndRound), which the round of the campaign still needs
+            using (WorldContext.Enter(GameContext))
+            {
+                AfflictionPrefab.LoadAllEffectsAndTreatmentSuitabilities();
+            }
+            DebugConsole.NewMessage("Submarine test ended, back to the editor.");
         }
 
         private static void Open()
@@ -133,6 +275,8 @@ namespace Barotrauma
 
         private void Close()
         {
+            EndTest();
+
             using (WorldContext.Enter(GameContext))
             {
                 // deselects the editor in the editor world (see Screen.Select and WorldContext.ForScreen)
