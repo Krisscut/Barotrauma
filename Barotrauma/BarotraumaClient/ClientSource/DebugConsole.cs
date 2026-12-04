@@ -489,8 +489,14 @@ namespace Barotrauma
             }, isCheat: true));
 
             // MODIFIED (two worlds): open the submarine editor during a single player round, while the round keeps running
-            commands.Add(new Command("shipyard", "shipyard [close]: Edit the current submarine in the submarine editor while the round keeps running in the background (single player, experimental). \"shipyard close\" goes back to the round.", (string[] args) =>
+            commands.Add(new Command("shipyard", "shipyard [close|status]: Edit the current submarine in the submarine editor while the round keeps running in the background (single player, experimental). \"shipyard close\" goes back to the round. \"shipyard status\" prints the worlds and their contents.", (string[] args) =>
             {
+                // MODIFIED (two worlds): print the state of the shipyard worlds (T43)
+                if (args.Length > 0 && args[0].Equals("status", StringComparison.OrdinalIgnoreCase))
+                {
+                    foreach (string line in ShipyardDiagnostics.GetStatusLines()) { NewMessage(line); }
+                    return;
+                }
                 if (args.Length > 0 && args[0].Equals("close", StringComparison.OrdinalIgnoreCase))
                 {
                     if (ShipyardSession.Active == null) { ThrowError("The shipyard is not open."); return; }
