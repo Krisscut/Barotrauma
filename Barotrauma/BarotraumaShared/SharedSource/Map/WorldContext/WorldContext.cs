@@ -71,6 +71,7 @@ namespace Barotrauma
         public static Scope Enter(WorldContext context)
         {
             if (context == null) { throw new ArgumentNullException(nameof(context)); }
+            if (context.IsDisposed) { throw new ObjectDisposedException(nameof(WorldContext), $"The context \"{context.Name}\" has been disposed."); } // MODIFIED (two worlds): see WorldContext.Lifecycle
             var previous = threadCurrent;
             threadCurrent = context;
             return new Scope(previous);

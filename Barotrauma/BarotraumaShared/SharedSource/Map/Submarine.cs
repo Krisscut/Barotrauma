@@ -2313,6 +2313,18 @@ namespace Barotrauma
 
         public static void Unload()
         {
+            Unload(processWide: true);
+        }
+
+        // MODIFIED (two worlds): the world part of Unload, without the process-wide parts (round sounds, camera, coroutines, GC).
+        // Used by WorldContext.Unload for contexts other than the one of the running game.
+        internal static void UnloadWorldState()
+        {
+            Unload(processWide: false);
+        }
+
+        private static void Unload(bool processWide)
+        {
             if (Unloading) 
             { 
                 DebugConsole.AddWarning($"Called {nameof(Submarine.Unload)} when already unloading.");
@@ -2323,7 +2335,7 @@ namespace Barotrauma
             try
             {
 #if CLIENT
-                RoundSound.RemoveAllRoundSounds();
+                if (processWide) { RoundSound.RemoveAllRoundSounds(); }
                 GameMain.LightManager?.ClearLights();
                 visibleSubs.Clear();
 #endif
@@ -2341,7 +2353,7 @@ namespace Barotrauma
 
                 visibleEntities = null;
 
-                if (GameMain.GameScreen.Cam != null) { GameMain.GameScreen.Cam.TargetPos = Vector2.Zero; }
+                if (processWide && GameMain.GameScreen.Cam != null) { GameMain.GameScreen.Cam.TargetPos = Vector2.Zero; }
 
                 RemoveAll();
 
@@ -2365,13 +2377,22 @@ namespace Barotrauma
 
                 Ragdoll.RemoveAll();
                 PhysicsBody.RemoveAll();
-                StatusEffect.StopAll();       
+                if (processWide)
+                {
+                    StatusEffect.StopAll();
+                }
+                else
+                {
+                    //StatusEffect.StopAll also stops coroutines and looping sounds, which are not part of a world: only clear the lists of this world
+                    DelayedEffect.DelayList.Clear();
+                    StatusEffect.DurationList.Clear();
+                }
                 GameMain.World = null;
 
                 Powered.Grids.Clear();
                 Powered.ChangedConnections.Clear();
 
-                GC.Collect();
+                if (processWide) { GC.Collect(); }
 
             }
             finally
