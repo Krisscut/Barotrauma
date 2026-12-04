@@ -31,10 +31,10 @@ A plan whose design breaks a rule cannot be validated: every rule issue is an **
 | Contents at apply time | The plan never carries contents. The design is a snapshot taken when the editor opened; the crew keeps using the real cabinets afterwards. When a plan is applied (T73), contents are taken from the **live** submarine, never from the plan. An item whose container was removed is dropped where the container stood (or put in a crate), never deleted. | planned, T73 |
 | Editor-only properties | The editor's property panel shows `[Editable]` properties that cannot be changed in game: a reactor's `MaxPowerOutput`, an engine's `MaxForce`, a battery's `Capacity` (all saved in the .sub), and the item attribute `healthmultiplier`. Properties not saved (`IsPropertySaveable.No`, e.g. a pump's `MaxFlow`) reload from the prefab and need no rule. A plan may only change, on an existing item, the properties a crew can change in game (`InGameEditable`, connection panel, labels) plus position, rotation and flip. New items must keep their prefab values. Needs a game-side policy interface (like `IShipyardPowerData`): `IsInGameEditable(itemIdentifier, componentName, propertyName)`. Issue code `LockedPropertyChanged`. | planned, T75 |
 | Item swaps | The editor can swap an item for another (`pendingswap`, `availableswaps`). Turret and machine swaps are sold by the upgrade store. A plan must not add or change `pendingswap`; replacing an item by another prefab is a `Replaced` change priced at full build price by `ShipyardDiff`. | planned, T75 |
-| Detach and sell, deconstruct | An attached item built by the shipyard can be detached with a wrench, then sold or deconstructed. Its shipyard build price must be at least its best store sell price and the value of its deconstruction output, or the shipyard becomes a money printer. This is a constraint on the price provider (T74), checked by a test over all prefabs. | planned, T74 |
+| Detach and sell, deconstruct | An attached item built by the shipyard can be detached with a wrench, then sold or deconstructed. Items paid with their recipe are as safe as fabricated ones. For items paid in money, the price must be at least the best store sell price and the value of the deconstruction output, or the shipyard becomes a money printer. Constraint on the price provider (T74), checked by a test over all prefabs. | planned, T74 |
 | Catalogue | Only prefabs the crew could otherwise get: no `HideInMenus`, no outpost-only or wreck-only items, no items locked behind DLC research the campaign has not done. | planned, T74 |
 | Attached resources | Minerals, ores and medical plants (`diamond`, `uraniumore`, `fiberplant`...: 40+ prefabs) are attachable with `Reattachable="false"`: the game grows them on cave walls. Placed "attached" in the editor, they pass `LooseItemAdded` and the crew picks them. Same for the Home & Harbor `blueprint_*` catalogue items and items the crew carries more than installs (`detonator`, `timeddetonator`, `ruinscanner`, `huskfigurine`, `partybanner`). Attached new items are allowed only if the prefab is an installable device (allow list from the prefab: `Holdable Attachable="true"` and `Reattachable` not false, minus the carried ones above). `reattachable` is not saved in the .sub, so this needs the prefab: issue code `ResourceAdded`, through the same game-side policy as `LockedPropertyChanged`. | planned, T75 (catalogue hides them, T74) |
-| Wiring | Free (owner's decision, 2026-12-04): wires never count in the build price. Spare wire in a container is still `ContentAdded`. | done (rule), T74 (price provider returns 0 for wires) |
+| Materials | Everything a crew could fabricate is paid with the materials of its recipe, even when placed with the editor: wires, wall-fixed devices, fabricable machines (owner's decision, 2026-12-04). `ShipyardBill.Compute(diff, materials)` sums them per material for the Added and Replaced changes; entities with no recipe (walls, hulls, machines that cannot be fabricated) are paid in money by `ShipyardDiff`. The game-side `IShipyardMaterialProvider` picks the recipe (the cheapest one the crew has unlocked), divides by the recipe's output amount, and gives tag ingredients as `tag:<tag>`. Spare wire in a container is still `ContentAdded`. | done (bill), T74 (provider, panel), T73 (taking the materials) |
 | First ammo box | A new turret loader built by the shipyard gets its first ammo box, as when the turret is bought (owner's decision, 2026-12-04). In vanilla that box comes from the purchase path only (`SwappableItem spawnwithid`, set on the loader's container when a swap is bought, `Item.cs` ~4700), not from the editor; T73 must spawn it once for each new item whose prefab has a `SwappableItem spawnwithid`. Containers with their own `SpawnWithId` already spawn their items on first load. | planned, T73 |
 | Removing original parts | Gives no money (already in `ShipyardDiff`: `Removed` is never priced). Contents of a removed container go back to the crew (see "Contents at apply time"). | done (price), T73 (contents) |
 
@@ -58,19 +58,24 @@ Items with `Holdable Attachable="true"` in their prefab: a crew fabricates them,
 
 | Group | Examples | Shipyard |
 |---|---|---|
-| Controls and displays | `button`, `switch`, `lever`, `terminal`, `textdisplay`, `emergencysiren`, `alarmbuzzer`, H&H `turretcontrolpanel` | build (backbone) |
-| Signal components and sensors | `andcomponent`, `relaycomponent`, `memorycomponent`, `delaycomponent`, `oscillator`, `wificomponent`, `lightcomponent`, `circuitbox`, `motiondetector`, `waterdetector`, `oxygendetector`, `smokedetector` | build (backbone) |
-| Fittings | `smallplanter`, `largeplanter`, `growlight`, `makeshiftshelf`, `portablepump`, H&H `hydroponicplanter`, `oxygendispenser`, `ranchingfence`, `foodtrough` | build (backbone) |
+| Controls and displays | `button`, `switch`, `lever`, `terminal`, `textdisplay`, `emergencysiren`, `alarmbuzzer`, H&H `turretcontrolpanel` | build, paid with the recipe's materials |
+| Signal components and sensors | `andcomponent`, `relaycomponent`, `memorycomponent`, `delaycomponent`, `oscillator`, `wificomponent`, `lightcomponent`, `circuitbox`, `motiondetector`, `waterdetector`, `oxygendetector`, `smokedetector` | build, paid with the recipe's materials |
+| Fittings | `smallplanter`, `largeplanter`, `growlight`, `makeshiftshelf`, `portablepump`, H&H `hydroponicplanter`, `oxygendispenser`, `ranchingfence`, `foodtrough` | build, paid with the recipe's materials |
 | Resources and carried items | ores and minerals, medical plants, H&H `blueprint_*`, `detonator`, `ruinscanner`, `huskfigurine`, `partybanner` | never (see "Attached resources") |
 
 Lamps, junction boxes, pumps, cabinets and the like are not in this list: they are machines with no pick-up component, always built by the shipyard.
 
+The editor is there to make placing them easier; the crew still pays what fabricating them would cost.
+
 ## Open questions for the owner
 
-- **Wall-fixed devices** (first three groups above): built by the shipyard as backbone, priced at least their sell and deconstruction value (current plan), or left to the crew like supplies?
+- **Where the materials come from**: the submarine's cabinets (taken when the plan is applied), a shipyard storage container the crew fills first, or the outpost's storage? Until they are all there, the plan stays "under construction".
+- **Refunds**: the ledger refunds money only. Cancelling a plan paid in materials gives the materials back (100%, the same rule); this needs a materials column in `ShipyardLedger` (T71 follow-up).
+- **Recipes the crew has not unlocked** (`requiresrecipe`, talents) and **skill requirements**: use only unlocked recipes, and ignore skills (the shipyard builds it)?
 
 ## Owner's decisions (2026-12-04)
 
-- Wiring is free.
+- Wiring and everything else a crew can fabricate is paid with its recipe's materials, even when placed with the editor (revised the same day: wiring was first said to be free).
+- Wall-fixed devices may be placed with the editor, to make placing them easier, and are paid with their recipe's materials.
 - Existing loose items may be moved in the editor.
 - A new turret loader gets its first ammo box.
