@@ -40,7 +40,12 @@ namespace Barotrauma
         private static Vector2 ambientSoundInterval = new Vector2(20.0f, 40.0f); //x = min, y = max
 
         private static SoundChannel hullSoundChannel;
-        private static Hull hullSoundSource;
+// MODIFIED (two worlds): moved to WorldContext.RoundState
+        private static Hull hullSoundSource
+        {
+            get => WorldContext.Current.HullSoundSource;
+            set => WorldContext.Current.HullSoundSource = value;
+        }
         private static float hullSoundTimer;
         private static Vector2 hullSoundInterval = new Vector2(45.0f, 90.0f); //x = min, y = max
 

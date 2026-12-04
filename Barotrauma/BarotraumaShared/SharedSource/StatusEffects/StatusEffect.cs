@@ -639,7 +639,8 @@ namespace Barotrauma
         /// </summary>
         private readonly bool oneShot;
 
-        public static readonly List<DurationListElement> DurationList = new List<DurationListElement>();
+// MODIFIED (two worlds): moved to WorldContext.RoundState
+        public static List<DurationListElement> DurationList => WorldContext.Current.DurationList;
 
         /// <summary>
         /// Only applicable for StatusEffects with a duration or delay. Should the conditional checks only be done when the effect triggers, 

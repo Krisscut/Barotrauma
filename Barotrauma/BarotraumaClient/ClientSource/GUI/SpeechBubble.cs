@@ -52,7 +52,12 @@ public class SpeechBubbleManager
 {
     public static IReadOnlyList<SpeechBubble> SpeechBubbles => speechBubbles;
 
-    private static List<SpeechBubble> speechBubbles = [];
+    // MODIFIED (two worlds): moved to WorldContext.RoundState
+    private static List<SpeechBubble> speechBubbles
+    {
+        get => WorldContext.Current.SpeechBubbles;
+        set => WorldContext.Current.SpeechBubbles = value;
+    }
 
     public static void ShowSpeechBubble(SpeechBubble speechBubble)
     {

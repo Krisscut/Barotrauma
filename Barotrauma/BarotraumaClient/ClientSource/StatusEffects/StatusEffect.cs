@@ -12,7 +12,8 @@ namespace Barotrauma
     {
         private List<ParticleEmitter> particleEmitters;
 
-        private readonly static HashSet<StatusEffect> ActiveLoopingSounds = new HashSet<StatusEffect>();
+// MODIFIED (two worlds): moved to WorldContext.RoundState
+        private static HashSet<StatusEffect> ActiveLoopingSounds => WorldContext.Current.ActiveLoopingSounds;
         private static double LastMuffleCheckTime;
         private readonly List<RoundSound> sounds = new List<RoundSound>();
         public IEnumerable<RoundSound> Sounds => sounds;

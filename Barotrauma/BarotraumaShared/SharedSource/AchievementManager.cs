@@ -100,12 +100,17 @@ namespace Barotrauma
 
         public static bool CheatsEnabled = false;
 
-        private static float updateTimer;
+// MODIFIED (two worlds): moved to WorldContext.RoundState
+        private static float updateTimer
+        {
+            get => WorldContext.Current.AchievementUpdateTimer;
+            set => WorldContext.Current.AchievementUpdateTimer = value;
+        }
 
         /// <summary>
         /// Keeps track of things that have happened during the round
         /// </summary>
-        private sealed class RoundData
+        internal sealed class RoundData
         {
             public readonly List<Reactor> Reactors = new List<Reactor>();
 
@@ -115,11 +120,22 @@ namespace Barotrauma
             public bool SubWasDamaged;
         }
 
-        private static RoundData roundData;
+// MODIFIED (two worlds): moved to WorldContext.RoundState
+        private static RoundData roundData
+        {
+            get => WorldContext.Current.AchievementRoundData;
+            set => WorldContext.Current.AchievementRoundData = value;
+        }
 
         // Used for the Extravehicular Activity ("crewaway") achievement
-        private static PathFinder pathFinder;
-        private static readonly Dictionary<Character, CachedDistance> cachedDistances = new Dictionary<Character, CachedDistance>();
+// MODIFIED (two worlds): moved to WorldContext.RoundState
+        private static PathFinder pathFinder
+        {
+            get => WorldContext.Current.AchievementPathFinder;
+            set => WorldContext.Current.AchievementPathFinder = value;
+        }
+// MODIFIED (two worlds): moved to WorldContext.RoundState
+        private static Dictionary<Character, CachedDistance> cachedDistances => WorldContext.Current.AchievementCachedDistances;
 
         static AchievementManager()
         {

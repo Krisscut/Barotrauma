@@ -31,7 +31,8 @@ namespace Barotrauma
     }
     class DelayedEffect : StatusEffect
     {
-        public static readonly List<DelayedListElement> DelayList = new List<DelayedListElement>();
+// MODIFIED (two worlds): moved to WorldContext.RoundState
+        public static List<DelayedListElement> DelayList => WorldContext.Current.DelayList;
 
         private enum DelayTypes 
         { 
