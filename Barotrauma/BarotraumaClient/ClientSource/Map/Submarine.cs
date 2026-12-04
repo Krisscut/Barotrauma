@@ -15,10 +15,21 @@ namespace Barotrauma
     partial class Submarine : Entity, IServerPositionSync
     {
         //drawing ----------------------------------------------------
-        private static readonly HashSet<Submarine> visibleSubs = new HashSet<Submarine>();
+        // MODIFIED (two worlds): moved to WorldContext.Submarines
+        private static HashSet<Submarine> visibleSubs => WorldContext.Current.VisibleSubs;
 
-        private static double prevCullTime;
-        private static Rectangle prevCullArea;
+        // MODIFIED (two worlds): moved to WorldContext.Submarines
+        private static double prevCullTime
+        {
+            get => WorldContext.Current.PrevCullTime;
+            set => WorldContext.Current.PrevCullTime = value;
+        }
+        // MODIFIED (two worlds): moved to WorldContext.Submarines
+        private static Rectangle prevCullArea
+        {
+            get => WorldContext.Current.PrevCullArea;
+            set => WorldContext.Current.PrevCullArea = value;
+        }
         /// <summary>
         /// Interval at which we force culled entites to be updated, regardless if the camera has moved
         /// </summary>

@@ -63,7 +63,8 @@ namespace Barotrauma
 
         public static readonly Vector2 GridSize = new Vector2(16.0f, 16.0f);
 
-        public static readonly Submarine[] MainSubs = new Submarine[2];
+        // MODIFIED (two worlds): moved to WorldContext.Submarines
+        public static Submarine[] MainSubs => WorldContext.Current.MainSubs;
 
         /// <summary>
         /// Note that this can be null in some situations, e.g. editors and missions that don't load a submarine.
@@ -83,11 +84,17 @@ namespace Barotrauma
             set { MainSubs[1] = value; }
         }
         
-        private static readonly List<Submarine> loaded = new List<Submarine>();
+        // MODIFIED (two worlds): moved to WorldContext.Submarines
+        private static List<Submarine> loaded => WorldContext.Current.LoadedSubmarines;
 
         private readonly Identifier upgradeEventIdentifier;
 
-        private static List<MapEntity> visibleEntities;
+        // MODIFIED (two worlds): moved to WorldContext.Submarines
+        private static List<MapEntity> visibleEntities
+        {
+            get => WorldContext.Current.VisibleEntities;
+            set => WorldContext.Current.VisibleEntities = value;
+        }
         public static IEnumerable<MapEntity> VisibleEntities
         {
             get { return visibleEntities; }
@@ -2284,10 +2291,11 @@ namespace Barotrauma
             return true;
         }
 
+        // MODIFIED (two worlds): moved to WorldContext.Submarines
         public static bool Unloading
         {
-            get;
-            private set;
+            get => WorldContext.Current.SubmarinesUnloading;
+            private set => WorldContext.Current.SubmarinesUnloading = value;
         }
 
         public static void Unload()

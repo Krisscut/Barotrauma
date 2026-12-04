@@ -53,7 +53,12 @@ namespace Barotrauma
         /// </summary>
         public const int MaxSubmarineWidth = 16000;
 
-        private static Level loaded;
+        // MODIFIED (two worlds): moved to WorldContext.Submarines
+        private static Level loaded
+        {
+            get => WorldContext.Current.LoadedLevel;
+            set => WorldContext.Current.LoadedLevel = value;
+        }
         public static Level Loaded 
         { 
             get { return loaded; }
