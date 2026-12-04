@@ -18,7 +18,12 @@ namespace Barotrauma
 
         private Item? miniMapItem;
 
-        public static Character? dummyCharacter;
+        // MODIFIED (two worlds): moved to WorldContext.Characters
+        public static Character? dummyCharacter
+        {
+            get => WorldContext.Current.TestScreenDummyCharacter;
+            set => WorldContext.Current.TestScreenDummyCharacter = value;
+        }
         public static Effect? BlueprintEffect;
         public TabMenu? TabMenu;
 

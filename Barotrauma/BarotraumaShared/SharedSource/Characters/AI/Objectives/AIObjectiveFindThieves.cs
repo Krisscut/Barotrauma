@@ -68,7 +68,8 @@ namespace Barotrauma
         /// <summary>
         /// When did some character last inspect whether some other character has stolen items on them?
         /// </summary>
-        private static readonly Dictionary<Character, double> lastInspectionTimes = new Dictionary<Character, double>();
+        // MODIFIED (two worlds): moved to WorldContext.Characters
+        private static Dictionary<Character, double> lastInspectionTimes => WorldContext.Current.FindThievesLastInspectionTimes;
         
         private const float NormalInspectionInterval = 120.0f;
         private const float CriminalInspectionInterval = 30.0f;

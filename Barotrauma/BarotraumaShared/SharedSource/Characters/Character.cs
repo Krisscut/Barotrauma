@@ -32,7 +32,8 @@ namespace Barotrauma
 
     public partial class Character : Entity, ISpeakable, IDamageable, ISerializableEntity, IClientSerializable, IServerPositionSync
     {
-        public static readonly List<Character> CharacterList = new List<Character>();
+        // MODIFIED (two worlds): moved to WorldContext.Characters
+        public static List<Character> CharacterList => WorldContext.Current.CharacterList;
 
         public const float MaxCharacterInteractionDistance = 200f;
         public const float MaxHighlightDistance = 150.0f;

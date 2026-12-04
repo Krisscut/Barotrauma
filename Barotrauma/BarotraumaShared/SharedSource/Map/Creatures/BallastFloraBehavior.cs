@@ -132,7 +132,8 @@ namespace Barotrauma.MapCreatures.Behavior
         public List<Tuple<Vector2, Vector2>> debugSearchLines = new List<Tuple<Vector2, Vector2>>();
 #endif
 
-        private readonly static List<BallastFloraBehavior> _entityList = new List<BallastFloraBehavior>();
+        // MODIFIED (two worlds): moved to WorldContext.Characters
+        private static List<BallastFloraBehavior> _entityList => WorldContext.Current.BallastFloraBehaviors;
         public static IEnumerable<BallastFloraBehavior> EntityList => _entityList;
 
         public enum NetworkHeader

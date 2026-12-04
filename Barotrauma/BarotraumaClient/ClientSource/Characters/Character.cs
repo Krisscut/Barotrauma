@@ -47,7 +47,12 @@ namespace Barotrauma
         public bool ShowInteractionLabels { get; private set; }
 
         //the Character that the player is currently controlling
-        private static Character controlled;
+        // MODIFIED (two worlds): moved to WorldContext.Characters
+        private static Character controlled
+        {
+            get => WorldContext.Current.ControlledCharacter;
+            set => WorldContext.Current.ControlledCharacter = value;
+        }
         
         public static Character Controlled
         {

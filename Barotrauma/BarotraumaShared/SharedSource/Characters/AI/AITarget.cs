@@ -7,7 +7,12 @@ namespace Barotrauma
 {
     public partial class AITarget
     {
-        public static List<AITarget> List = new List<AITarget>();
+        // MODIFIED (two worlds): moved to WorldContext.Characters
+        public static List<AITarget> List
+        {
+            get => WorldContext.Current.AITargets;
+            set => WorldContext.Current.AITargets = value;
+        }
 
         private Entity entity;
         public Entity Entity

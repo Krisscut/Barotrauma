@@ -28,7 +28,8 @@ namespace Barotrauma
         /// </summary>
         const float MaxImpactDamage = 0.1f;
 
-        private static readonly List<Ragdoll> list = new List<Ragdoll>();
+        // MODIFIED (two worlds): moved to WorldContext.Characters
+        private static List<Ragdoll> list => WorldContext.Current.Ragdolls;
 
         struct Impact
         {
