@@ -203,10 +203,10 @@ Barotrauma;Barotrauma.DlcInfo;DlcCatalogPath;String;readonly;field;private;clien
 Barotrauma;Barotrauma.EditorScreen;BackgroundColor;Color;;field;public;client;ui;;;
 Barotrauma;Barotrauma.EnemyAIController;DisableEnemyAI;Boolean;;field;public;both;process;;debug cheat flag;
 Barotrauma;Barotrauma.EnemyAIController;TargetingRestrictions;EnemyTargetingRestrictions;;field;public;both;process;;debug cheat flag;
-Barotrauma;Barotrauma.Entity;Spawner;EntitySpawner;;field;public;both;world;T10;EntitySpawner of the current round;todo
-Barotrauma;Barotrauma.Entity;creationCounter;UInt64;;field;private;both;world;T10;ID allocation counter;todo
-Barotrauma;Barotrauma.Entity;creationCounterMutex;Object;readonly;field;private;both;world;T10;lock protecting ID allocation and moves with the counter;todo
-Barotrauma;Barotrauma.Entity;dictionary;Dictionary<UInt16,Entity>;readonly;field;private;both;world;T10;ID registry of entities;todo
+Barotrauma;Barotrauma.Entity;Spawner;EntitySpawner;;field;public;both;world;T10;EntitySpawner of the current round;moved
+Barotrauma;Barotrauma.Entity;creationCounter;UInt64;;field;private;both;world;T10;ID allocation counter;moved
+Barotrauma;Barotrauma.Entity;creationCounterMutex;Object;readonly;field;private;both;world;T10;lock protecting ID allocation and moves with the counter;moved
+Barotrauma;Barotrauma.Entity;dictionary;Dictionary<UInt16,Entity>;readonly;field;private;both;world;T10;ID registry of entities;moved
 Barotrauma;Barotrauma.EnumCoroutineStatus;Failure;EnumCoroutineStatus;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.EnumCoroutineStatus;Running;EnumCoroutineStatus;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.EnumCoroutineStatus;Success;EnumCoroutineStatus;readonly;field;public;both;content;;;
@@ -595,19 +595,19 @@ Barotrauma.Items.Components;Barotrauma.Items.Components.Connection;wireVertical;
 Barotrauma.Items.Components;Barotrauma.Items.Components.ConnectionPanel;DebugWiringEnabledUntil;Double;;field;public;client;ui;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.ConnectionPanel;DebugWiringMode;Boolean;;field;public;client;ui;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.ConnectionPanel;HighlightedWire;Wire;;field;public;client;ui;;;
-Barotrauma.Items.Components;Barotrauma.Items.Components.DockingPort;list;List<DockingPort>;readonly;field;private;both;world;T13;ports add themselves, removed on Remove;todo
-Barotrauma.Items.Components;Barotrauma.Items.Components.Door;doorList;HashSet<Door>;readonly;field;private;both;world;T13;doors register themselves;todo
+Barotrauma.Items.Components;Barotrauma.Items.Components.DockingPort;list;List<DockingPort>;readonly;field;private;both;world;T13;ports add themselves, removed on Remove;moved
+Barotrauma.Items.Components;Barotrauma.Items.Components.Door;doorList;HashSet<Door>;readonly;field;private;both;world;T13;doors register themselves;moved
 Barotrauma.Items.Components;Barotrauma.Items.Components.ElectricalDischarger;electricitySprite;SpriteSheet;;field;private;client;content;;;
-Barotrauma.Items.Components;Barotrauma.Items.Components.ElectricalDischarger;list;List<ElectricalDischarger>;readonly;field;private;both;world;T13;dischargers register themselves;todo
+Barotrauma.Items.Components;Barotrauma.Items.Components.ElectricalDischarger;list;List<ElectricalDischarger>;readonly;field;private;both;world;T13;dischargers register themselves;moved
 Barotrauma.Items.Components;Barotrauma.Items.Components.Fabricator.QualityResult;Empty;QualityResult;readonly;field;public;both;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.FoliageConfig;EmptyConfig;FoliageConfig;readonly;field;public;both;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.Holdable;tempOverlappingItems;List<Item>;;field;private;both;scratch;;cleared at start of FindOverlappingItems;
-Barotrauma.Items.Components;Barotrauma.Items.Components.ItemComponent;_drawInLightMap;HashSet<IDrawableComponent>;readonly;field;protected;both;world;T13;components add/remove themselves and refer to round items;todo
+Barotrauma.Items.Components;Barotrauma.Items.Components.ItemComponent;_drawInLightMap;HashSet<IDrawableComponent>;readonly;field;protected;both;world;T13;components add/remove themselves and refer to round items;moved
 Barotrauma.Items.Components;Barotrauma.Items.Components.ItemLabel;SpecialTextTags;String[];readonly;field;private;client;content;;;
-Barotrauma.Items.Components;Barotrauma.Items.Components.Ladder;List;List<Ladder>;readonly;property;private;both;world;T13;ladders register themselves;todo
+Barotrauma.Items.Components;Barotrauma.Items.Components.Ladder;List;List<Ladder>;readonly;property;private;both;world;T13;ladders register themselves;moved
 Barotrauma.Items.Components;Barotrauma.Items.Components.LegacyFoliageConfig;EmptyConfig;LegacyFoliageConfig;;field;public;both;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.LegacyFoliageConfig;EmptyConfigValue;Int32;readonly;field;public;both;content;;;
-Barotrauma.Items.Components;Barotrauma.Items.Components.LightComponent;ActivePlantLightSources;HashSet<LightComponent>;readonly;field;public;both;world;T13;light components add/remove themselves;todo
+Barotrauma.Items.Components;Barotrauma.Items.Components.LightComponent;ActivePlantLightSources;HashSet<LightComponent>;readonly;field;public;both;world;T13;light components add/remove themselves;moved
 Barotrauma.Items.Components;Barotrauma.Items.Components.MiniMap;BlueprintBlue;Color;readonly;field;private;client;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.MiniMap;DefaultNeutralColor;Color;readonly;field;private;client;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.MiniMap;DoorIndicatorColor;Color;readonly;field;private;client;content;;;
@@ -629,10 +629,10 @@ Barotrauma.Items.Components;Barotrauma.Items.Components.Planter;PlantHealthKeys;
 Barotrauma.Items.Components;Barotrauma.Items.Components.Planter;PlantPhaseKeys;String[];readonly;field;private;client;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.PowerRange;Zero;PowerRange;readonly;field;public;both;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.PowerTransfer;recipientsToRefresh;HashSet<PowerTransfer>;readonly;field;private;both;scratch;;cleared before each use in refresh and in cleanup;
-Barotrauma.Items.Components;Barotrauma.Items.Components.Powered;ChangedConnections;HashSet<Connection>;readonly;field;public;both;world;T13;power grid state keyed to connections/devices of the round;todo
-Barotrauma.Items.Components;Barotrauma.Items.Components.Powered;Grids;Dictionary<Int32,GridInfo>;readonly;field;public;both;world;T13;power grid state keyed to connections/devices of the round;todo
-Barotrauma.Items.Components;Barotrauma.Items.Components.Powered;poweredList;List<Powered>;readonly;field;private;both;world;T13;power grid state keyed to connections/devices of the round;todo
-Barotrauma.Items.Components;Barotrauma.Items.Components.Projectile;SpreadCounter;Byte;;property;private;both;world;T13;orchestrator: per-world deterministic counter reset in Entity.RemoveAll;todo
+Barotrauma.Items.Components;Barotrauma.Items.Components.Powered;ChangedConnections;HashSet<Connection>;readonly;field;public;both;world;T13;power grid state keyed to connections/devices of the round;moved
+Barotrauma.Items.Components;Barotrauma.Items.Components.Powered;Grids;Dictionary<Int32,GridInfo>;readonly;field;public;both;world;T13;power grid state keyed to connections/devices of the round;moved
+Barotrauma.Items.Components;Barotrauma.Items.Components.Powered;poweredList;List<Powered>;readonly;field;private;both;world;T13;power grid state keyed to connections/devices of the round;moved
+Barotrauma.Items.Components;Barotrauma.Items.Components.Projectile;SpreadCounter;Byte;;property;private;both;world;T13;orchestrator: per-world deterministic counter reset in Entity.RemoveAll;moved
 Barotrauma.Items.Components;Barotrauma.Items.Components.Projectile;spreadPool;ImmutableArray<Single>;readonly;field;private;both;content;;precomputed random table;
 Barotrauma.Items.Components;Barotrauma.Items.Components.Reactor;warningTexts;String[];readonly;field;private;client;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.RegExFindComponent;shortTimeout;TimeSpan;readonly;field;private;both;content;;;
@@ -641,7 +641,7 @@ Barotrauma.Items.Components;Barotrauma.Items.Components.RelayComponent;connectio
 Barotrauma.Items.Components;Barotrauma.Items.Components.RepairTool;currentTargets;List<ISerializableEntity>;;field;private;both;scratch;;cleared before each use;
 Barotrauma.Items.Components;Barotrauma.Items.Components.RepairTool;hitBodies;List<Body>;readonly;field;private;both;scratch;;cleared before each use;
 Barotrauma.Items.Components;Barotrauma.Items.Components.Sonar;DirectionalPingDotProduct;Single;readonly;field;private;both;content;;;
-Barotrauma.Items.Components;Barotrauma.Items.Components.Sonar;SonarList;List<Sonar>;;field;public;both;world;T13;sonars add themselves, removed in Remove();todo
+Barotrauma.Items.Components;Barotrauma.Items.Components.Sonar;SonarList;List<Sonar>;;field;public;both;world;T13;sonars add themselves, removed in Remove();moved
 Barotrauma.Items.Components;Barotrauma.Items.Components.Sonar;blipColorGradient;Dictionary<BlipType,Color[]>;readonly;field;private;client;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.Sonar;caveLabel;LocalizedString;;field;private;client;content;;cached localized text;
 Barotrauma.Items.Components;Barotrauma.Items.Components.Sonar;controlBoxOffset;Vector2;readonly;field;public;client;content;;;
@@ -653,7 +653,7 @@ Barotrauma.Items.Components;Barotrauma.Items.Components.StatusHUD;BleedingTexts;
 Barotrauma.Items.Components;Barotrauma.Items.Components.StatusHUD;OxygenTexts;LocalizedString[];readonly;field;private;client;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.Turret;projectiles;List<Projectile>;readonly;field;private;both;scratch;;cleared before each use in projectile search;
 Barotrauma.Items.Components;Barotrauma.Items.Components.VineTile;Size;Int32;;field;public;both;content;;;
-Barotrauma.Items.Components;Barotrauma.Items.Components.WifiComponent;list;List<WifiComponent>;readonly;field;private;both;world;T13;wifi components register themselves;todo
+Barotrauma.Items.Components;Barotrauma.Items.Components.WifiComponent;list;List<WifiComponent>;readonly;field;private;both;world;T13;wifi components register themselves;moved
 Barotrauma.Items.Components;Barotrauma.Items.Components.Wire;dataSignalColors;Color[];readonly;field;private;client;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.Wire;defaultWireSprite;Sprite;;field;private;client;content;;;
 Barotrauma.Items.Components;Barotrauma.Items.Components.Wire;draggingWire;Wire;;field;private;client;ui;;wiring UI/editing state;
