@@ -3,7 +3,7 @@ namespace;declaringType;member;fieldType;readonly;kind;visibility;side;category;
 ;AssemblyInfo;GitBranch;String;readonly;field;public;both;process;;;
 ;AssemblyInfo;GitRevision;String;readonly;field;public;both;process;;;
 ;AssemblyInfo;ProjectDir;String;readonly;field;public;both;process;;;
-Barotrauma;Barotrauma.AIObjectiveFindThieves;lastInspectionTimes;Dictionary<Character,Double>;readonly;field;private;both;world;T14;Character-keyed inspection times kept across calls and cleared only on reset;todo
+Barotrauma;Barotrauma.AIObjectiveFindThieves;lastInspectionTimes;Dictionary<Character,Double>;readonly;field;private;both;world;T14;Character-keyed inspection times kept across calls and cleared only on reset;moved
 Barotrauma;Barotrauma.AIObjectiveGetItem;AllowedItemsToTake;Identifier[];readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.AIObjectiveGoTo;DialogCannotReachFire;Identifier;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.AIObjectiveGoTo;DialogCannotReachLeak;Identifier;readonly;field;public;both;content;;;
@@ -12,7 +12,7 @@ Barotrauma;Barotrauma.AIObjectiveGoTo;DialogCannotReachPatient;Identifier;readon
 Barotrauma;Barotrauma.AIObjectiveGoTo;DialogCannotReachPlace;Identifier;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.AIObjectiveGoTo;DialogCannotReachTarget;Identifier;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.AIObjectiveLoadItem;AllValidContainableItemIdentifiers;Dictionary<ItemPrefab,ImmutableHashSet<Identifier>>;readonly;property;private;both;content;;;
-Barotrauma;Barotrauma.AITarget;List;List<AITarget>;;field;public;both;world;T14;AI targets add themselves in ctor and remove in Remove();todo
+Barotrauma;Barotrauma.AITarget;List;List<AITarget>;;field;public;both;world;T14;AI targets add themselves in ctor and remove in Remove();moved
 Barotrauma;Barotrauma.AITarget;ShowAITargets;Boolean;;field;public;client;process;;debug toggle;
 Barotrauma.Abilities;Barotrauma.Abilities.AbilityConditionAttackData;WeaponTypeValues;List<WeaponType>;readonly;field;private;both;content;;;
 Barotrauma;Barotrauma.AchievementManager;CheatsEnabled;Boolean;;field;public;both;process;;;
@@ -59,10 +59,10 @@ Barotrauma;Barotrauma.CampaignSettings;CurrentSettings;CampaignSettings;;field;p
 Barotrauma;Barotrauma.CampaignSettings;_multiplierSettings;Dictionary<String,MultiplierSettings>;readonly;field;private;both;content;;;
 Barotrauma;Barotrauma.CargoManager;equipmentSlots;HashSet<InvSlotType>;readonly;field;private;client;content;;;
 Barotrauma;Barotrauma.CaveGenerationParams;CaveParams;PrefabCollection<CaveGenerationParams>;readonly;field;public;both;content;;;
-Barotrauma;Barotrauma.Character;CharacterList;List<Character>;readonly;field;public;both;world;T14;characters add themselves in ctor and remove in Remove();todo
+Barotrauma;Barotrauma.Character;CharacterList;List<Character>;readonly;field;public;both;world;T14;characters add themselves in ctor and remove in Remove();moved
 Barotrauma;Barotrauma.Character;DebugDrawInteract;Boolean;;field;public;client;process;;debug toggle;
 Barotrauma;Barotrauma.Character;DisableControls;Boolean;;field;public;client;ui;;input flag set each frame by UI;
-Barotrauma;Barotrauma.Character;controlled;Character;;field;private;client;world;T14;currently controlled character of the round;todo
+Barotrauma;Barotrauma.Character;controlled;Character;;field;private;client;world;T14;currently controlled character of the round;moved
 Barotrauma;Barotrauma.Character;overrideStatTypes;ImmutableDictionary<Identifier,StatTypes>;readonly;field;private;both;content;;;
 Barotrauma.CharacterEditor;Barotrauma.CharacterEditor.CharacterEditorScreen;Instance;CharacterEditorScreen;;property;private;client;editor;;;
 Barotrauma.CharacterEditor;Barotrauma.CharacterEditor.CharacterEditorScreen;innerScale;Vector2;;field;private;client;editor;;;
@@ -422,13 +422,13 @@ Barotrauma;Barotrauma.GameMain;Instance;GameMain;;property;private;both;process;
 Barotrauma;Barotrauma.GameMain;IsExiting;Boolean;;property;private;client;process;;;
 Barotrauma;Barotrauma.GameMain;IsFirstLaunch;Boolean;;property;private;client;process;;;
 Barotrauma;Barotrauma.GameMain;LevelEditorScreen;LevelEditorScreen;;field;public;client;ui;;screen singleton;
-Barotrauma;Barotrauma.GameMain;LightManager;LightManager;;field;public;client;world;T16;light manager holding round lights;todo
+Barotrauma;Barotrauma.GameMain;LightManager;LightManager;;field;public;client;world;T16;light manager holding round lights;moved
 Barotrauma;Barotrauma.GameMain;MainMenuScreen;MainMenuScreen;;field;public;client;ui;;screen singleton;
 Barotrauma;Barotrauma.GameMain;MainThread;Thread;;property;private;both;process;;;
 Barotrauma;Barotrauma.GameMain;ModDownloadScreen;ModDownloadScreen;;field;public;client;ui;;screen singleton;
 Barotrauma;Barotrauma.GameMain;NetLobbyScreen;NetLobbyScreen;;field;public;both;ui;;screen singleton;
 Barotrauma;Barotrauma.GameMain;ParticleEditorScreen;ParticleEditorScreen;;field;public;client;ui;;screen singleton;
-Barotrauma;Barotrauma.GameMain;ParticleManager;ParticleManager;;field;public;client;world;T16;particle manager holding round particles;todo
+Barotrauma;Barotrauma.GameMain;ParticleManager;ParticleManager;;field;public;client;world;T16;particle manager holding round particles;moved
 Barotrauma;Barotrauma.GameMain;PerformanceCounter;PerformanceCounter;;field;public;client;process;;;
 Barotrauma;Barotrauma.GameMain;ScissorTestEnable;RasterizerState;;property;private;client;ui;;;
 Barotrauma;Barotrauma.GameMain;Server;GameServer;;field;public;server;process;;;
@@ -452,7 +452,7 @@ Barotrauma;Barotrauma.GameMain;spriteBatch;SpriteBatch;;field;private;client;ui;
 Barotrauma;Barotrauma.GameMain;stopwatch;Stopwatch;;field;private;server;process;;;
 Barotrauma;Barotrauma.GameMain;updateCount;Int32;;field;private;both;process;;;
 Barotrauma;Barotrauma.GameMain;waitForKeyHit;Boolean;;field;private;client;process;;;
-Barotrauma;Barotrauma.GameMain;world;World;;field;private;both;world;T16;Farseer physics World owned by GameMain, one per world;todo
+Barotrauma;Barotrauma.GameMain;world;World;;field;private;both;world;T16;Farseer physics World owned by GameMain, one per world;moved
 Barotrauma;Barotrauma.GameMode;PresetList;List<GameModePreset>;;field;public;both;content;;;
 Barotrauma;Barotrauma.GameModePreset;DevSandbox;GameModePreset;;field;public;both;content;;;
 Barotrauma;Barotrauma.GameModePreset;List;List<GameModePreset>;;field;public;both;content;;;
@@ -667,7 +667,7 @@ Barotrauma;Barotrauma.JobPrefab;_itemRepairPriorities;Dictionary<Identifier,Sing
 Barotrauma;Barotrauma.KarmaManager;ConfigFile;String;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.LanguageIdentifier;None;LanguageIdentifier;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.Level;ForcedDifficulty;Nullable<Single>;;field;public;both;process;;debug/level editor override;
-Barotrauma;Barotrauma.Level;loaded;Level;;field;private;both;world;T15;currently loaded level;todo
+Barotrauma;Barotrauma.Level;loaded;Level;;field;private;both;world;T15;currently loaded level;moved
 Barotrauma;Barotrauma.Level;nextPathPointId;Int32;;field;private;both;scratch;;reset to 0 at start of level generation;
 Barotrauma;Barotrauma.LevelData;ConsoleForceBeaconStation;SubmarineInfo;;field;public;both;process;;debug console overrides;
 Barotrauma;Barotrauma.LevelData;ConsoleForceWreck;SubmarineInfo;;field;public;both;process;;debug console overrides;
@@ -680,14 +680,14 @@ Barotrauma;Barotrauma.LevelRenderer;wallCenterEffect;BasicEffect;;field;private;
 Barotrauma;Barotrauma.LevelRenderer;wallEdgeEffect;BasicEffect;;field;private;client;ui;;;
 Barotrauma;Barotrauma.LevelRenderer;wallInnerEffect;BasicEffect;;field;private;client;ui;;;
 Barotrauma;Barotrauma.LevelTrigger;triggerersToRemove;List<Entity>;readonly;field;private;both;scratch;;cleared at start of method;
-Barotrauma.Lights;Barotrauma.Lights.ConvexHull;HullLists;List<ConvexHullList>;;field;public;client;world;T17;convex hull lists per submarine, hulls add/remove themselves;todo
+Barotrauma.Lights;Barotrauma.Lights.ConvexHull;HullLists;List<ConvexHullList>;;field;public;client;world;T17;convex hull lists per submarine, hulls add/remove themselves;moved
 Barotrauma.Lights;Barotrauma.Lights.ConvexHull;penumbraEffect;BasicEffect;;field;public;client;content;;shader effects;
 Barotrauma.Lights;Barotrauma.Lights.ConvexHull;shadowEffect;BasicEffect;;field;public;client;content;;shader effects;
 Barotrauma.Lights;Barotrauma.Lights.CustomBlendStates;Multiplicative;BlendState;;property;private;client;ui;;;
 Barotrauma.Lights;Barotrauma.Lights.LightManager;ActiveLightCount;Int32;;property;private;client;ui;;per-frame debug stat;
 Barotrauma.Lights;Barotrauma.Lights.LightManager;PenumbraVertices;List<VertexPositionTexture>;readonly;field;private;client;scratch;;cleared before each light rendering;
 Barotrauma.Lights;Barotrauma.Lights.LightManager;ShadowVertices;List<VertexPositionColor>;readonly;field;private;client;scratch;;cleared before each light rendering;
-Barotrauma.Lights;Barotrauma.Lights.LightManager;ViewTarget;Entity;;property;private;client;world;T17;entity pointer used as light view target;todo
+Barotrauma.Lights;Barotrauma.Lights.LightManager;ViewTarget;Entity;;property;private;client;world;T17;entity pointer used as light view target;moved
 Barotrauma.Lights;Barotrauma.Lights.LightManager;mutex;Object;readonly;field;private;client;process;;sync object;
 Barotrauma.Lights;Barotrauma.Lights.LightSource;lightTexture;Texture2D;;field;private;client;content;;;
 Barotrauma.Lights;Barotrauma.Lights.LightSource;mutex;Object;readonly;field;private;client;process;;sync object;
@@ -700,7 +700,7 @@ Barotrauma;Barotrauma.MainMenuScreen;ModUpdateInterval;TimeSpan;readonly;field;p
 Barotrauma;Barotrauma.MainMenuScreen;WorkshopItemsToUpdate;Queue<UInt64>;readonly;field;public;client;ui;;;
 Barotrauma;Barotrauma.Map;noiseOverlay;Sprite;;field;private;client;ui;;;
 Barotrauma.MapCreatures.Behavior;Barotrauma.MapCreatures.Behavior.BallastFloraBehavior;AlwaysShowBallastFloraSprite;Boolean;;field;public;client;ui;;debug display toggle;
-Barotrauma.MapCreatures.Behavior;Barotrauma.MapCreatures.Behavior.BallastFloraBehavior;_entityList;List<BallastFloraBehavior>;readonly;field;private;both;world;T14;behaviors add/remove themselves;todo
+Barotrauma.MapCreatures.Behavior;Barotrauma.MapCreatures.Behavior.BallastFloraBehavior;_entityList;List<BallastFloraBehavior>;readonly;field;private;both;world;T14;behaviors add/remove themselves;moved
 Barotrauma;Barotrauma.MapEntity;CopiedList;List<MapEntity>;;field;public;client;editor;;editor selection/editing state;
 Barotrauma;Barotrauma.MapEntity;FilteredSelectedList;List<MapEntity>;;property;private;client;editor;;editor selection/editing state;
 Barotrauma;Barotrauma.MapEntity;MapEntityList;List<MapEntity>;readonly;field;public;both;world;T11;map entities add themselves in ctor, removed in Remove();moved
@@ -845,8 +845,8 @@ Barotrauma;Barotrauma.PerlinNoise;cachedNoise;Single[];readonly;field;private;bo
 Barotrauma;Barotrauma.PerlinNoise;p;Int32[];readonly;field;private;both;content;;noise lookup tables;
 Barotrauma;Barotrauma.PerlinNoise;permutation;Int32[];readonly;field;private;both;content;;noise lookup tables;
 Barotrauma;Barotrauma.Physics;DisplayToRealWorldRatio;Single;;field;public;both;content;;;
-Barotrauma;Barotrauma.PhysicsBody;activeBodyList;List<PhysicsBody>;readonly;field;private;both;world;T16;bodies add themselves in ctor, removed in Remove();todo
-Barotrauma;Barotrauma.PhysicsBody;list;List<PhysicsBody>;readonly;field;private;both;world;T16;bodies add themselves in ctor, removed in Remove();todo
+Barotrauma;Barotrauma.PhysicsBody;activeBodyList;List<PhysicsBody>;readonly;field;private;both;world;T16;bodies add themselves in ctor, removed in Remove();moved
+Barotrauma;Barotrauma.PhysicsBody;list;List<PhysicsBody>;readonly;field;private;both;world;T16;bodies add themselves in ctor, removed in Remove();moved
 Barotrauma;Barotrauma.PlayerInput;MouseSpeedPerSecond;Vector2;;property;private;client;ui;;;
 Barotrauma;Barotrauma.PlayerInput;NumberKeys;List<Keys>;readonly;field;public;client;ui;;;
 Barotrauma;Barotrauma.PlayerInput;PrimaryMouseLabel;LocalizedString;readonly;field;public;client;ui;;;
@@ -885,7 +885,7 @@ Barotrauma;Barotrauma.Program;nvApi64Dll;IntPtr;;field;private;client;process;;;
 Barotrauma;Barotrauma.PropertyReference;prefixCharacters;Char[];readonly;field;private;both;content;;;
 Barotrauma;Barotrauma.Radiation;spriteIndex;Single;;field;private;client;ui;;overlay animation counter;
 Barotrauma;Barotrauma.Ragdoll;ForceSimplePhysics;Boolean;;field;public;both;process;;debug console toggle;
-Barotrauma;Barotrauma.Ragdoll;list;List<Ragdoll>;readonly;field;private;both;world;T14;ragdolls add themselves in ctor and remove in Remove();todo
+Barotrauma;Barotrauma.Ragdoll;list;List<Ragdoll>;readonly;field;private;both;world;T14;ragdolls add themselves in ctor and remove in Remove();moved
 Barotrauma;Barotrauma.RagdollParams;allRagdolls;Dictionary<Identifier,Dictionary<String,RagdollParams>>;readonly;field;private;both;content;;;
 Barotrauma;Barotrauma.Rand;ThreadId;Int32;;field;public;both;process;;;
 Barotrauma;Barotrauma.Rand;localRandom;Random;;field;private;both;process;;;
@@ -898,8 +898,8 @@ Barotrauma;Barotrauma.ReadyCheck;yesButton;LocalizedString;readonly;field;privat
 Barotrauma;Barotrauma.RectTransform;MaxPoint;Point;readonly;field;public;client;ui;;;
 Barotrauma;Barotrauma.RectTransform;globalScale;Vector2;;field;public;client;ui;;;
 Barotrauma;Barotrauma.Reputation;OnAnyReputationValueChanged;NamedEvent<Reputation>;readonly;field;public;both;process;;campaign event hub;
-Barotrauma;Barotrauma.RoundSound;roundSoundByPath;Dictionary<String,RoundSound>;readonly;field;private;client;world;T17;round sound registry holding loaded round sounds;todo
-Barotrauma;Barotrauma.RoundSound;roundSounds;List<RoundSound>;readonly;field;private;client;world;T17;round sound registry holding loaded round sounds;todo
+Barotrauma;Barotrauma.RoundSound;roundSoundByPath;Dictionary<String,RoundSound>;readonly;field;private;client;world;T17;round sound registry holding loaded round sounds;moved
+Barotrauma;Barotrauma.RoundSound;roundSounds;List<RoundSound>;readonly;field;private;client;world;T17;round sound registry holding loaded round sounds;moved
 Barotrauma.RuinGeneration;Barotrauma.RuinGeneration.RuinGenerationParams;RuinParams;PrefabCollection<RuinGenerationParams>;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.SaveUtil;BackupEnumerationOptions;EnumerationOptions;readonly;field;private;both;process;;;
 Barotrauma;Barotrauma.SaveUtil;CampaignDownloadFolder;String;readonly;field;public;both;process;;;
@@ -1066,8 +1066,8 @@ Barotrauma;Barotrauma.Submarine;GridSize;Vector2;readonly;field;public;both;cont
 Barotrauma;Barotrauma.Submarine;HiddenSubStartPosition;Vector2;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.Submarine;LockX;Boolean;;field;public;both;process;;debug console toggle;
 Barotrauma;Barotrauma.Submarine;LockY;Boolean;;field;public;both;process;;debug console toggle;
-Barotrauma;Barotrauma.Submarine;MainSubs;Submarine[];readonly;field;public;both;world;T15;main submarines of the round;todo
-Barotrauma;Barotrauma.Submarine;Unloading;Boolean;;property;private;both;world;T15;flag set while the loaded submarines are unloaded;todo
+Barotrauma;Barotrauma.Submarine;MainSubs;Submarine[];readonly;field;public;both;world;T15;main submarines of the round;moved
+Barotrauma;Barotrauma.Submarine;Unloading;Boolean;;property;private;both;world;T15;flag set while the loaded submarines are unloaded;moved
 Barotrauma;Barotrauma.Submarine;bodies;List<Body>;readonly;field;private;both;scratch;;cleared at start of PickBodies;
 Barotrauma;Barotrauma.Submarine;bodyDist;Dictionary<Body,Single>;readonly;field;private;both;scratch;;cleared at start of PickBodies;
 Barotrauma;Barotrauma.Submarine;checkSubmarineBorders;HashSet<Submarine>;readonly;field;private;both;scratch;;cleared before use in border check;
@@ -1076,11 +1076,11 @@ Barotrauma;Barotrauma.Submarine;lastPickedFixture;Fixture;;field;private;both;sc
 Barotrauma;Barotrauma.Submarine;lastPickedFraction;Single;;field;private;both;scratch;;overwritten by every raycast;
 Barotrauma;Barotrauma.Submarine;lastPickedNormal;Vector2;;field;private;both;scratch;;overwritten by every raycast;
 Barotrauma;Barotrauma.Submarine;lastPickedPosition;Vector2;;field;private;both;scratch;;overwritten by every raycast;
-Barotrauma;Barotrauma.Submarine;loaded;List<Submarine>;readonly;field;private;both;world;T15;subs add themselves in ctor and remove in Remove();todo
-Barotrauma;Barotrauma.Submarine;prevCullArea;Rectangle;;field;private;client;world;T15;culling cache of visible entities of the loaded subs;todo
-Barotrauma;Barotrauma.Submarine;prevCullTime;Double;;field;private;client;world;T15;culling cache of visible entities of the loaded subs;todo
-Barotrauma;Barotrauma.Submarine;visibleEntities;List<MapEntity>;;field;private;both;world;T15;culling cache of visible entities of the loaded subs;todo
-Barotrauma;Barotrauma.Submarine;visibleSubs;HashSet<Submarine>;readonly;field;private;client;world;T15;culling cache of visible subs;todo
+Barotrauma;Barotrauma.Submarine;loaded;List<Submarine>;readonly;field;private;both;world;T15;subs add themselves in ctor and remove in Remove();moved
+Barotrauma;Barotrauma.Submarine;prevCullArea;Rectangle;;field;private;client;world;T15;culling cache of visible entities of the loaded subs;moved
+Barotrauma;Barotrauma.Submarine;prevCullTime;Double;;field;private;client;world;T15;culling cache of visible entities of the loaded subs;moved
+Barotrauma;Barotrauma.Submarine;visibleEntities;List<MapEntity>;;field;private;both;world;T15;culling cache of visible entities of the loaded subs;moved
+Barotrauma;Barotrauma.Submarine;visibleSubs;HashSet<Submarine>;readonly;field;private;client;world;T15;culling cache of visible subs;moved
 Barotrauma;Barotrauma.SubmarineInfo;SubmarinePathsWithRemoteStorage;HashSet<String>;;property;private;both;process;;Steam remote storage file list;
 Barotrauma;Barotrauma.SubmarineInfo;savedSubmarines;List<SubmarineInfo>;;field;private;both;content;;list of sub files on disk, same for every world;
 Barotrauma;Barotrauma.SubmarinePreview;instance;SubmarinePreview;;field;private;client;ui;;;
@@ -1223,7 +1223,7 @@ Barotrauma;Barotrauma.TalentMigration;migrationTemplates;Dictionary<Identifier,T
 Barotrauma;Barotrauma.TalentPrefab;TalentPrefabs;PrefabCollection<TalentPrefab>;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.TalentTree;JobTalentTrees;PrefabCollection<TalentTree>;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.TestScreen;BlueprintEffect;Effect;;field;public;client;ui;;;
-Barotrauma;Barotrauma.TestScreen;dummyCharacter;Character;;field;public;client;world;T14;character entity created by the test screen;todo
+Barotrauma;Barotrauma.TestScreen;dummyCharacter;Character;;field;public;client;world;T14;character entity created by the test screen;moved
 Barotrauma;Barotrauma.TextManager;DebugDraw;Boolean;;field;public;both;process;;;
 Barotrauma;Barotrauma.TextManager;DefaultLanguage;LanguageIdentifier;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.TextManager;IconRange;Range<UInt32>;readonly;field;public;both;content;;;
