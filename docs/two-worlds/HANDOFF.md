@@ -37,11 +37,11 @@ Branch `two-worlds/main` on `origin` (Krisscut/Barotrauma). Waves 0 to 4 are don
 - **Wave 3**: "which screen?" checks replaced by "which world?" checks (`IsBeingEdited`, `IsBeingPlayed`), marked `// MODIFIED (two worlds): world check`.
 - **Wave 4** (single player): console command `shipyard` opens the editor in its own world while the round keeps running in the background (`ClientSource/Shipyard/ShipyardSession.cs`); round input is blocked while editing; "Test" runs in a third world (`ShipyardTest.cs`); `shipyard status` diagnostics; `IsInEditorScreen` checks.
 
-**Not tested in game yet.** The next step is the human playtest with `WAVE4-CHECKLIST.md`.
+**Wave 4 playtest, first run (2026-12-04, Windows, computer use):** four bugs found and fixed (crash on open, light errors on close, dead editor toolbar, coroutine errors after a test), most of the checklist passes. Still to run: 7.6 (main menu from a test), 8.2-8.3 (normal round, multiplayer), afflictions and sounds, movement of the test crew. Details: `playtest/WAVE4-RESULTS.md`. Windows workflow and playtest shortcuts: `AGENTS.md` at the root.
 
 ## Next steps
 
-1. **Wave 4 playtest** (human): follow the checklist, report what differs.
+1. **Wave 4 playtest**: finish the steps not run yet (see `playtest/WAVE4-RESULTS.md`).
 2. **Wave 5**, multiplayer with one editor:
    - T50: network client reads and sends always in the round's world (the (o) items of `reports/T34.md`);
    - T51: the server stores the plan in the campaign save and transfers it, with permissions;
