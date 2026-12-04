@@ -1,0 +1,2 @@
+Barotrauma/BarotraumaShared/SharedSource/Map/WorldContext/WorldContext.Mode.cs
+docs/two-worlds/**

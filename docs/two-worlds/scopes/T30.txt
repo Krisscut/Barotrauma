@@ -1,0 +1,14 @@
+Barotrauma/BarotraumaClient/ClientSource/CircuitBox/CircuitBoxComponent.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/CharacterInventory.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Components/ElectricalDischarger.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Components/ItemContainer.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Components/ItemLabel.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Components/Power/PowerDistributor.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Components/Signal/Connection.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Components/Signal/ConnectionPanel.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Components/Signal/CustomInterface.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Components/Signal/Wire.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Components/Turret.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Inventory.cs
+Barotrauma/BarotraumaClient/ClientSource/Items/Item.cs
+docs/two-worlds/reports/T30.md

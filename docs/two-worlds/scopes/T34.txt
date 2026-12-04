@@ -1,0 +1,12 @@
+Barotrauma/BarotraumaClient/ClientSource/GameSession/GameModes/MultiPlayerCampaign.cs
+Barotrauma/BarotraumaClient/ClientSource/Networking/ChatMessage.cs
+Barotrauma/BarotraumaClient/ClientSource/Networking/GameClient.cs
+Barotrauma/BarotraumaClient/ClientSource/Networking/Primitives/Peers/P2PClientPeer.cs
+Barotrauma/BarotraumaClient/ClientSource/Networking/ServerList/ServerInfo.cs
+Barotrauma/BarotraumaClient/ClientSource/Screens/CampaignSetupUI/MultiPlayerCampaignSetupUI.cs
+Barotrauma/BarotraumaServer/ServerSource/Networking/GameServer.cs
+Barotrauma/BarotraumaServer/ServerSource/Networking/Voip/VoipServer.cs
+Barotrauma/BarotraumaShared/SharedSource/AchievementManager.cs
+Barotrauma/BarotraumaShared/SharedSource/GameSession/GameSession.cs
+Barotrauma/BarotraumaShared/SharedSource/GameSession/MedicalClinic.cs
+docs/two-worlds/reports/T34.md

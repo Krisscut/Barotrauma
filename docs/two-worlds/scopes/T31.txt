@@ -1,0 +1,32 @@
+Barotrauma/BarotraumaShared/SharedSource/CircuitBox/CircuitBoxComponent.cs
+Barotrauma/BarotraumaShared/SharedSource/CircuitBox/CircuitBoxWire.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/CharacterInventory.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/EntitySpawnerComponent.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Holdable/Holdable.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Holdable/Pickable.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/ItemComponent.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/ItemContainer.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Machines/Controller.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Machines/ReactorBase.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Machines/Vent.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Power/PowerDistributor.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Signal/CircuitBox.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Signal/ConnectionPanel.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Signal/LightComponent.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Signal/Terminal.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Signal/Wire.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Components/Turret.cs
+Barotrauma/BarotraumaShared/SharedSource/Items/Item.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/ItemAssemblyPrefab.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/LinkedSubmarine.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/Outposts/OutpostGenerator.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/Structure.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/Submarine.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/WayPoint.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/WorldContext/WorldContext.Mode.cs
+Barotrauma/BarotraumaShared/SharedSource/Serialization/Editable/ConditionallyEditable.cs
+DLC/Home & Harbor/ClientSource/ClientSource/Campaign/ClientDlcEndingManager.cs
+DLC/Home & Harbor/SharedSource/Economy/ResourceManager.cs
+DLC/Home & Harbor/SharedSource/Items/PositionalDistortionComponent.cs
+DLC/Home & Harbor/SharedSource/Items/ResourceGeneratorBaseComponent.cs
+docs/two-worlds/reports/T31.md

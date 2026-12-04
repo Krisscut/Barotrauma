@@ -1,0 +1,4 @@
+Barotrauma/BarotraumaClient/ClientSource/DebugConsole.cs
+Barotrauma/BarotraumaServer/ServerSource/DebugConsole.cs
+Barotrauma/BarotraumaShared/SharedSource/DebugConsole.cs
+docs/two-worlds/reports/T33.md
