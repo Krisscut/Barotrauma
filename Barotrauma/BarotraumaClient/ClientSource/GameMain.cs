@@ -800,8 +800,10 @@ namespace Barotrauma
                         GUI.UpdateGUIMessageBoxesOnly((float)Timing.Step);
                     }
 
+                    // MODIFIED (two worlds): -shipyardautoload skips the "press any key" wait (playtest shortcut, see ShipyardAutoload)
+                    bool shipyardAutoload = ShipyardAutoload.IsEnabled(ConsoleArguments);
                     if (TitleScreen.LoadState >= 100.0f && !TitleScreen.PlayingSplashScreen &&
-                        (!waitForKeyHit || ((PlayerInput.GetKeyboardState.GetPressedKeys().Length > 0 || PlayerInput.PrimaryMouseButtonClicked()) && WindowActive)))
+                        (!waitForKeyHit || shipyardAutoload || ((PlayerInput.GetKeyboardState.GetPressedKeys().Length > 0 || PlayerInput.PrimaryMouseButtonClicked()) && WindowActive)))
                     {
                         loadingScreenOpen = false;
                     }
@@ -851,6 +853,20 @@ namespace Barotrauma
                 }
                 else if (HasLoaded)
                 {
+                    // MODIFIED (two worlds): -shipyardautoload loads its save once, from the main menu (playtest shortcut)
+                    // (it waits for the dialogs of the main menu, e.g. enabling content packages, to be answered first)
+                    if (!shipyardAutoloadDone && Screen.Selected == MainMenuScreen && GUIMessageBox.MessageBoxes.Count == 0 && ShipyardAutoload.IsEnabled(ConsoleArguments))
+                    {
+                        shipyardAutoloadDone = true;
+                        ShipyardAutoload.LoadSave(ConsoleArguments);
+                    }
+                    // MODIFIED (two worlds): -shipyardautorun runs its console commands once the round is on screen (playtest shortcut)
+                    if (shipyardAutoloadDone && !shipyardAutorunDone && ShipyardAutoload.RoundIsReady())
+                    {
+                        shipyardAutorunDone = true;
+                        ShipyardAutoload.RunCommands(ConsoleArguments);
+                    }
+
                     if (ConnectCommand.TryUnwrap(out var connectCommand))
                     {
                         DebugConsole.NewMessage($"Processing connect command: {connectCommand}...", Color.Lime);
@@ -1353,6 +1369,9 @@ namespace Barotrauma
             msgBox.InnerFrame.RectTransform.MinSize = new Point(0,
                 msgBox.InnerFrame.Rect.Height + linkHolder.Rect.Height + msgBox.Content.AbsoluteSpacing * 2 + (int)(50 * GUI.Scale));
         }
+
+        // MODIFIED (two worlds): playtest shortcut state (instance fields, see ShipyardAutoload)
+        private bool shipyardAutoloadDone, shipyardAutorunDone;
 
         static bool waitForKeyHit = true;
         public CoroutineHandle ShowLoading(IEnumerable<CoroutineStatus> loader, bool waitKeyHit = true)

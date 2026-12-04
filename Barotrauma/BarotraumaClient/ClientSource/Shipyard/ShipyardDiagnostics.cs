@@ -40,6 +40,45 @@ namespace Barotrauma
             return lines;
         }
 
+        /// <summary>
+        /// Console "shipyard mouse": what takes the mouse at the cursor position (GUI.MouseOn, inventory hover flags,
+        /// and every GUI component of the update list under the cursor, topmost first). Read by reflection: diagnostics only.
+        /// </summary>
+        public static List<string> GetMouseLines()
+        {
+            var lines = new List<string>
+            {
+                $"Mouse at {PlayerInput.MousePosition}, GUI.MouseOn: {Describe(GUI.MouseOn)}",
+                $"Inventory.IsMouseOnInventory {Inventory.IsMouseOnInventory}, IsMouseOnSubInventoryHoverArea {Inventory.IsMouseOnSubInventoryHoverArea}, "
+                    + $"Character.Controlled {Character.Controlled?.Name ?? "none"} (world \"{WorldContext.Current.Name}\")"
+            };
+            var field = typeof(GUI).GetField("updateList", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            if (field?.GetValue(null) is List<GUIComponent> updateList)
+            {
+                lines.Add($"GUI update list: {updateList.Count} components; under the cursor, topmost first:");
+                for (int i = updateList.Count - 1; i >= 0; i--)
+                {
+                    var c = updateList[i];
+                    if (c.MouseRect.Contains(PlayerInput.MousePosition))
+                    {
+                        lines.Add($"  [{i}] {Describe(c)} CanBeFocused {c.CanBeFocused}");
+                    }
+                }
+            }
+            return lines;
+        }
+
+        private static string Describe(GUIComponent? c)
+        {
+            if (c == null) { return "none"; }
+            string parents = "";
+            for (var p = c.Parent; p != null && parents.Length < 200; p = p.Parent)
+            {
+                parents += $" < {p.GetType().Name}{(p.UserData != null ? $"({p.UserData})" : "")}";
+            }
+            return $"{c.GetType().Name}{(c.UserData != null ? $"({c.UserData})" : "")} style \"{c.Style?.Name}\" rect {c.Rect}{parents}";
+        }
+
         private static List<string> DescribeWorld(string label, WorldContext world)
         {
             var lines = new List<string>

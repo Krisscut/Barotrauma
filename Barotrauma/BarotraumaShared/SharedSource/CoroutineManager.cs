@@ -221,6 +221,8 @@ namespace Barotrauma
 
         private static bool IsDone(CoroutineHandle handle)
         {
+            // MODIFIED (two worlds): a coroutine ends with the world it was started in (e.g. a submarine test that has ended)
+            if (handle.Context.IsDisposed) { return true; }
 #if !DEBUG
             try
             {

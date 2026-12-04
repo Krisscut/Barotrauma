@@ -750,6 +750,12 @@ namespace Barotrauma
                 regularPackagesToRemove.Clear();
             }
 #endif
+            // MODIFIED (two worlds): the same rule in release builds of the fork with the launch argument -shipyardkeepdlc,
+            // because each rebuild of the DLC from source changes its hash (development only, see ShipyardAutoload)
+            if (ShipyardAutoload.KeepDlcEnabled && regularPackagesToRemove.All(static rp => DlcPackages.Contains(rp)))
+            {
+                regularPackagesToRemove.Clear();
+            }
             if (regularPackagesToRemove.Count > 0)
             {
                 MutableWorkshopMenu.PromptWarnings(regularPackagesToRemove,

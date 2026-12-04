@@ -1302,3 +1302,5 @@ Barotrauma;Barotrauma.WorldContext;DefaultWorldRunsInBackground;Boolean;;auto-pr
 Barotrauma;Barotrauma.ShipyardSession;Active;ShipyardSession;;auto-property;public;client;process;;the open in-round editor session (T40);
 Barotrauma;Barotrauma.ShipyardSession;openRequested;Boolean;;field;private;client;process;;pending open request, processed between update steps (T40);
 Barotrauma;Barotrauma.ShipyardSession;closeRequested;Boolean;;field;private;client;process;;pending close request, processed between update steps (T40);
+OpenAL;OpenAL.Alc;CurrentErrorReasonCallback;ErrorReasonCallbackInternal;;field;private;client;process;;Windows only (#if WINDOWS), audio driver callback kept alive for native code;
+OpenAL;OpenAL.Alc;CurrentErrorReasonCallbackPtr;IntPtr;;field;private;client;process;;Windows only (#if WINDOWS), pointer to the callback above;

@@ -497,6 +497,13 @@ namespace Barotrauma
                     foreach (string line in ShipyardDiagnostics.GetStatusLines()) { NewMessage(line); }
                     return;
                 }
+                // MODIFIED (two worlds): "shipyard mouse" prints, after 3 s (time to close the console and hover), what takes the mouse
+                if (args.Length > 0 && args[0].Equals("mouse", StringComparison.OrdinalIgnoreCase))
+                {
+                    NewMessage("Shipyard: reading the mouse in 3 seconds.");
+                    CoroutineManager.Invoke(() => { foreach (string line in ShipyardDiagnostics.GetMouseLines()) { NewMessage(line); } }, 3f);
+                    return;
+                }
                 if (args.Length > 0 && args[0].Equals("close", StringComparison.OrdinalIgnoreCase))
                 {
                     if (ShipyardSession.Active == null) { ThrowError("The shipyard is not open."); return; }

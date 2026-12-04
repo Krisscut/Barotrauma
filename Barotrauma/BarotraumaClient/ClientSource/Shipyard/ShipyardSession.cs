@@ -25,6 +25,14 @@ namespace Barotrauma
         /// </summary>
         public static bool IsRoundInBackground => Active is { } session && WorldContext.Current == session.GameContext;
 
+        /// <summary>
+        /// True if a GUI element created in <paramref name="world"/> (a message box, for example) is shown and receives input:
+        /// always without a session; with one, only if it belongs to the world of the selected screen. Otherwise a dialog of the
+        /// round (an NPC conversation) would be drawn over the editor and take its mouse input.
+        /// </summary>
+        public static bool IsShownInSelectedWorld(WorldContext? world) =>
+            Active == null || world == null || world == WorldContext.ForScreen(Screen.Selected);
+
         /// <summary>The world of the round, which keeps running in the background.</summary>
         public WorldContext GameContext { get; }
 
@@ -259,7 +267,10 @@ namespace Barotrauma
                 design = new SubmarineInfo(Submarine.MainSub);
             }
 
-            var session = new ShipyardSession(gameContext, new WorldContext("Shipyard", WorldContextKind.Editor), new XElement(design.SubmarineElement));
+            // the editor world has no game session, as in the original editor: otherwise the editor's copy of the submarine
+            // (same ID as the round's) registers on the campaign's UpgradeManager and collides with the round's submarine
+            var editorContext = new WorldContext("Shipyard", WorldContextKind.Editor) { OverridesGameSession = true };
+            var session = new ShipyardSession(gameContext, editorContext, new XElement(design.SubmarineElement));
             Active = session;
             WorldContext.DefaultWorldRunsInBackground = gameContext == WorldContext.Default;
             DebugConsole.NewMessage($"Shipyard: editing \"{design.Name}\" in world \"{session.EditorContext.Name}\" while the round keeps running.");
@@ -286,13 +297,15 @@ namespace Barotrauma
             Active = null;
             WorldContext.DefaultWorldRunsInBackground = false;
 
+            // the editor world's entities are unloaded first, while its light manager still exists:
+            // removing an item removes its light sources from GameMain.LightManager (LightSource.Remove), which must not be null then
+            Lights.LightManager? editorLightManager;
             using (WorldContext.Enter(EditorContext))
             {
-                GameMain.LightManager?.Dispose();
-                GameMain.LightManager = null;
-                GameMain.ParticleManager = null;
+                editorLightManager = GameMain.LightManager;
             }
-            EditorContext.Dispose();
+            EditorContext.Dispose(); // the context is never entered again, its light and particle managers go with it
+            editorLightManager?.Dispose();
             DebugConsole.NewMessage("Shipyard closed, back to the round.");
         }
     }

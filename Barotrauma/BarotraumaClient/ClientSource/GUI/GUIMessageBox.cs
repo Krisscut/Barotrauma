@@ -92,6 +92,9 @@ namespace Barotrauma
         /// </summary>
         public bool DrawOnTop;
 
+        // MODIFIED (two worlds): the world the box was created in, see ShipyardSession.IsShownInSelectedWorld
+        private readonly WorldContext createdInWorld = WorldContext.Current;
+
         public static GUIComponent VisibleBox => MessageBoxes.LastOrDefault();
 
         public GUIMessageBox(LocalizedString headerText, LocalizedString text, Vector2? relativeSize = null, Point? minSize = null, Type type = Type.Default)
@@ -499,6 +502,7 @@ namespace Barotrauma
                         continue;
                     }
                     if (messageBox.type != type) { continue; }
+                    if (!ShipyardSession.IsShownInSelectedWorld(messageBox.createdInWorld)) { continue; } // MODIFIED (two worlds): a box of another world is not shown
                     if (!messageBox.DisplayInLoadingScreens && GameMain.Instance.LoadingScreenOpen)
                     {
                         continue;
