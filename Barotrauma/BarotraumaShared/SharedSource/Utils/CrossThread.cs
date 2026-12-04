@@ -12,10 +12,13 @@ namespace Barotrauma
             public TaskDelegate Deleg;
             public ManualResetEvent Mre;
             public bool Done;
+            // MODIFIED (two worlds): the world of the thread that requested the task
+            public readonly WorldContext Context;
 
             public Task(TaskDelegate d)
             {
                 Deleg = d;
+                Context = WorldContext.Current;
                 Mre = new ManualResetEvent(false);
                 Done = false;
             }
@@ -35,7 +38,11 @@ namespace Barotrauma
             {
                 foreach (var task in enqueuedTasks)
                 {
-                    task.Deleg();
+                    // MODIFIED (two worlds): run the task in the requester's world
+                    using (WorldContext.Enter(task.Context))
+                    {
+                        task.Deleg();
+                    }
                     task.Mre.Set();
                     task.Done = true;
                 }

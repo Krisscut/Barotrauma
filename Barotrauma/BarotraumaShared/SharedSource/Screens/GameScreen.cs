@@ -76,7 +76,8 @@ namespace Barotrauma
             MapEntity.ClearHighlightedEntities();
 
 #if RUN_PHYSICS_IN_SEPARATE_THREAD
-            var physicsThread = new Thread(ExecutePhysics)
+            // MODIFIED (two worlds): the physics thread works in the world that was current when the screen was selected
+            var physicsThread = new Thread(WorldContext.BindToCurrent(ExecutePhysics))
             {
                 Name = "Physics thread",
                 IsBackground = true

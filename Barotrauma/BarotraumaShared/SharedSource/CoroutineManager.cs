@@ -103,11 +103,16 @@ namespace Barotrauma
         public Exception? Exception;
         public bool AbortRequested;
 
+        // MODIFIED (two worlds): the world the coroutine was started in. Its steps run inside that world.
+        public readonly WorldContext Context;
+
         public CoroutineHandle(IEnumerator<CoroutineStatus> coroutine, string name = "")
         {
             Coroutine = coroutine;
             Name = string.IsNullOrWhiteSpace(name) ? (coroutine.ToString() ?? "") : name;
             Exception = null;
+            // MODIFIED (two worlds): capture the creator's world
+            Context = WorldContext.Current;
         }
 
     }
@@ -220,7 +225,11 @@ namespace Barotrauma
             try
             {
 #endif
-                return PerformCoroutineStep(handle);
+                // MODIFIED (two worlds): step the coroutine inside the world it was started in
+                using (WorldContext.Enter(handle.Context))
+                {
+                    return PerformCoroutineStep(handle);
+                }
 #if !DEBUG
             }
             catch (Exception e)

@@ -98,7 +98,8 @@ namespace Barotrauma.Lights
 
             AmbientLight = new Color(20, 20, 20, 255);
 
-            rayCastThread = new Thread(UpdateRayCasts)
+            // MODIFIED (two worlds): the raycast thread works in the world that owns this light manager
+            rayCastThread = new Thread(WorldContext.BindToCurrent(UpdateRayCasts))
             {
                 Name = "LightManager Raycast thread",
                 IsBackground = true //this should kill the thread if the game crashes

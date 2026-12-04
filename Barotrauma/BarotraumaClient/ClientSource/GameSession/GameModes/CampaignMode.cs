@@ -305,17 +305,22 @@ namespace Barotrauma
             GUI.ClearCursorWait();
 
             startRoundCancellationToken = new CancellationTokenSource();
+            // MODIFIED (two worlds): the round is loaded on a worker thread, in the world that was current when it was requested
+            var worldContext = WorldContext.Current;
             var loadTask = Task.Run(async () =>
             {
                 await Task.Yield();
                 Rand.ThreadId = Environment.CurrentManagedThreadId;
-                try
+                using (WorldContext.Enter(worldContext))
                 {
-                    GameMain.GameSession.StartRound(newLevel, mirrorLevel: mirror);
-                }
-                catch (Exception e)
-                {
-                    roundSummaryScreen.LoadException = e;
+                    try
+                    {
+                        GameMain.GameSession.StartRound(newLevel, mirrorLevel: mirror);
+                    }
+                    catch (Exception e)
+                    {
+                        roundSummaryScreen.LoadException = e;
+                    }
                 }
                 Rand.ThreadId = 0;
                 startRoundCancellationToken = null;
@@ -323,7 +328,10 @@ namespace Barotrauma
             TaskPool.Add("AsyncCampaignStartRound", loadTask, (t) =>
             {
                 overlayColor = Color.Transparent;
-                action?.Invoke();
+                using (WorldContext.Enter(worldContext))
+                {
+                    action?.Invoke();
+                }
             });
 
             return loadTask;

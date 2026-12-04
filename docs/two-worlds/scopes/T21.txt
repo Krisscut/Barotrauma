@@ -1,0 +1,8 @@
+Barotrauma/BarotraumaShared/SharedSource/CoroutineManager.cs
+Barotrauma/BarotraumaShared/SharedSource/Utils/CrossThread.cs
+Barotrauma/BarotraumaShared/SharedSource/Screens/GameScreen.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/WorldContext/WorldContext.Threads.cs
+Barotrauma/BarotraumaClient/ClientSource/Map/Lights/LightManager.cs
+Barotrauma/BarotraumaClient/ClientSource/GameSession/GameModes/CampaignMode.cs
+docs/two-worlds/scopes/T21.txt
+docs/two-worlds/reports/T21.md
