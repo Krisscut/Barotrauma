@@ -1290,7 +1290,7 @@ namespace Barotrauma
             }
             //do not create gaps on damaged walls in editors,
             //they're created at the start of a round and "pre-creating" them in the editors causes issues (see #12998)
-            else if (Screen.Selected is not { IsEditor: true })
+            else if (!WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 float prevGapOpenState = Sections[sectionIndex].gap?.Open ?? 0.0f;
                 if (Sections[sectionIndex].gap == null)

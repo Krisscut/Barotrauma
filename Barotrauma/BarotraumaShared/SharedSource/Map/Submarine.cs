@@ -1362,7 +1362,7 @@ namespace Barotrauma
         {
             RefreshConnectedSubs();
 
-            if (Screen.Selected is not { IsEditor: true }) 
+            if (!WorldContext.Current.IsInEditorScreen)  // MODIFIED (two worlds): world check
             {
                 foreach (var layer in layerPositionModifiers)
                 {
@@ -2014,7 +2014,7 @@ namespace Barotrauma
                     }
                 }
 
-                if (Screen.Selected is { IsEditor : false })
+                if (Screen.Selected != null && !WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
                 {
                     foreach (Identifier layer in Info.LayersHiddenByDefault)
                     {

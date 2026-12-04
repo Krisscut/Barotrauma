@@ -795,7 +795,7 @@ namespace Barotrauma.Items.Components
             if (!AllowAccess) { return false; }
             if (AccessOnlyWhenBroken) 
             { 
-                if (Screen.Selected is { IsEditor: true })
+                if (WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
                 {
                     // AccessOnlyWhenBroken doesn't apply to editors.
                     return true;
@@ -809,7 +809,7 @@ namespace Barotrauma.Items.Components
         {
             if (item.Container != null) { return false; }
             if (!IsAccessible()) { return false; }
-            if (AutoInteractWithContained && character.SelectedItem == null && Screen.Selected is not { IsEditor: true })
+            if (AutoInteractWithContained && character.SelectedItem == null && !WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 foreach (Item contained in Inventory.AllItems)
                 {
@@ -837,7 +837,7 @@ namespace Barotrauma.Items.Components
         public override bool Pick(Character picker)
         {
             if (!IsAccessible()) { return false; }
-            if (AutoInteractWithContained && Screen.Selected is not { IsEditor: true })
+            if (AutoInteractWithContained && !WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 foreach (Item contained in Inventory.AllItems)
                 {

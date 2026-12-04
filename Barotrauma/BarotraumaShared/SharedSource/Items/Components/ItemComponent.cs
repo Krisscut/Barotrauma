@@ -688,7 +688,7 @@ namespace Barotrauma.Items.Components
                     }
                     static void RemoveItem(Item item)
                     {
-                        if (Screen.Selected is { IsEditor: true })
+                        if (WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
                         {
                             item?.Remove();
                         }

@@ -180,7 +180,7 @@ namespace Barotrauma
                 int amount = subElement.GetAttributeInt("amount", 1);
                 for (int i = 0; i < amount; i++)
                 {
-                    if (Screen.Selected is { IsEditor: true })
+                    if (WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
                     {
                         CoroutineManager.Invoke(() =>
                         {

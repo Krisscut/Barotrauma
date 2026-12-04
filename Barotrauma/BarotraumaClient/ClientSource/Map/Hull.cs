@@ -231,7 +231,7 @@ namespace Barotrauma
 
             Vector2 position = cam.ScreenToWorld(PlayerInput.MousePosition);
             Hull hull =
-                Screen.Selected is { IsEditor: true } ?
+                WorldContext.Current.IsInEditorScreen ? // MODIFIED (two worlds): world check
                 //use the unoptimized version in the editor to make sure newly placed hulls are found
                 //(FindHull uses the "EntityGrid" which is generated after loading the sub)
                 FindHullUnoptimized(position) :

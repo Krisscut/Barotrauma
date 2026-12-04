@@ -2507,7 +2507,7 @@ namespace Barotrauma
                 humanAnimController.Crouching =
                     humanAnimController.ForceSelectAnimationType == AnimationType.Crouch ||
                     IsKeyDown(InputType.Crouch);
-                if (Screen.Selected is not { IsEditor: true })
+                if (!WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
                 {
                     humanAnimController.ForceSelectAnimationType = AnimationType.NotDefined;
                 }

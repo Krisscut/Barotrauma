@@ -1034,7 +1034,7 @@ namespace Barotrauma
                 hull.SetModuleTags(selectedModule.Info.OutpostModuleInfo.ModuleFlags);
             }
 
-            if (Screen.Selected is { IsEditor: false })
+            if (Screen.Selected != null && !WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 foreach (Identifier layer in selectedModule.Info.LayersHiddenByDefault)
                 {

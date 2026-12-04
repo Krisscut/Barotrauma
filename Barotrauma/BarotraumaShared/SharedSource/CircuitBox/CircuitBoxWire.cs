@@ -173,7 +173,7 @@ namespace Barotrauma
 
             if (!BackingWire.TryUnwrap(out var wireItem)) { return; }
 
-            if (Entity.Spawner is { } spawner && Screen.Selected is not { IsEditor: true })
+            if (Entity.Spawner is { } spawner && !WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 spawner.AddEntityToRemoveQueue(wireItem);
                 return;

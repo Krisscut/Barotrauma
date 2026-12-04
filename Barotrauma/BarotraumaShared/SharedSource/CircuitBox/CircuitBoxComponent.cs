@@ -76,7 +76,7 @@ namespace Barotrauma
 
         public void Remove()
         {
-            if (Entity.Spawner is { } spawner && Screen.Selected is not { IsEditor: true })
+            if (Entity.Spawner is { } spawner && !WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 spawner.AddEntityToRemoveQueue(Item);
                 return;

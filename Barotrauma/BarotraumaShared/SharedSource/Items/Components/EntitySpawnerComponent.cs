@@ -135,7 +135,7 @@ namespace Barotrauma.Items.Components
             }
             else
             {
-                if (PreloadCharacter && !Screen.Selected.IsEditor && !preloadInitiated)
+                if (PreloadCharacter && !WorldContext.Current.IsInEditorScreen && !preloadInitiated) // MODIFIED (two worlds): world check
                 {
                     SpawnCharacter(Vector2.Zero, onSpawn: (Character c) =>
                     {

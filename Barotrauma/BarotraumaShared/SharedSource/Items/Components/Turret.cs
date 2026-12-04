@@ -559,7 +559,7 @@ namespace Barotrauma.Items.Components
             targetRotation = BarrelRotation;
             UpdateTransformedBarrelPos();
             if (!AllowAutoOperateWithWiring && 
-                Screen.Selected is { IsEditor: false })
+                Screen.Selected != null && !WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 // If the turret is not set to auto operate and the auto operate connections haven't been wired to anything,
                 // don't allow changing the state with wirings.

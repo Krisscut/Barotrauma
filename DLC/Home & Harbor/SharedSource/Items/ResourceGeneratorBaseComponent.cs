@@ -186,7 +186,7 @@ namespace HomeAndHarbor
             var element = base.Save(parentElement);
 
             // Only save unique IDs during gameplay, not in the sub editor
-            if (Screen.Selected is not { IsEditor: true })
+            if (!WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 element.SetAttributeValue(UniqueIdAttributeName, UniqueId);
             }

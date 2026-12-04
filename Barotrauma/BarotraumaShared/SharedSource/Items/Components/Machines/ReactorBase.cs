@@ -88,7 +88,7 @@ namespace Barotrauma.Items.Components
             protected set
             {
                 if (lastUser == value) { return; }
-                if (Screen.Selected.IsEditor) { return; }
+                if (WorldContext.Current.IsInEditorScreen) { return; } // MODIFIED (two worlds): world check
                 lastUser = value;
                 if (lastUser == null)
                 {

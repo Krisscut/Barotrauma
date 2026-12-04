@@ -342,7 +342,7 @@ namespace Barotrauma.Items.Components
             }
 #if CLIENT
             Drawable = AlphaBlend && Light.LightSprite != null;
-            if (Screen.Selected.IsEditor)
+            if (WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 OnMapLoaded();
             }

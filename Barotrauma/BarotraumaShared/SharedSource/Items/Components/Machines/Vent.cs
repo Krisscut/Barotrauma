@@ -76,7 +76,7 @@ namespace Barotrauma.Items.Components
         private void LinkToVents()
         {
             if (hasAutomaticallyLinkedToVents) { return; }
-            if (Screen.Selected is { IsEditor: true }) { return; }
+            if (WorldContext.Current.IsInEditorScreen) { return; } // MODIFIED (two worlds): world check
             if (Item.Submarine == null) { return; }
             if (LinkWithOtherVentsIdOrTag.IsNullOrEmpty()) { return; }
 

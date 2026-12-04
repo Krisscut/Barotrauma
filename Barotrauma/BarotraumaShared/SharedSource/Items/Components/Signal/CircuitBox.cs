@@ -839,7 +839,7 @@ namespace Barotrauma.Items.Components
         }
 
         public static bool IsInGame()
-            => Screen.Selected is not { IsEditor: true };
+            => !WorldContext.Current.IsInEditorScreen; // MODIFIED (two worlds): world check
 
         public static bool IsCircuitBoxSelected(Character character)
             => character.SelectedItem?.GetComponent<CircuitBox>() is not null;

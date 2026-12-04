@@ -759,7 +759,7 @@ namespace Barotrauma
         public static void UnlockAchievement(Identifier identifier, bool unlockClients = false, Func<Character, bool> characterConditions = null, Func<Client, bool> clientConditions = null)
         {
             if (CheatsEnabled) { return; }
-            if (Screen.Selected is { IsEditor: true }) { return; }
+            if (WorldContext.Current.IsInEditorScreen) { return; } // MODIFIED (two worlds): world check
             if (!SupportedAchievements.Contains(identifier)) { return; }
 #if CLIENT
             if (GameMain.GameSession?.GameMode is TestGameMode) { return; }

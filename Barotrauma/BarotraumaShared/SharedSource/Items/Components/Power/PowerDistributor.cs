@@ -83,7 +83,7 @@ namespace Barotrauma.Items.Components
                 DisplayName = TextManager.Get(name).Fallback(name);
 #if CLIENT
                 CreateGUI();
-                if (Screen.Selected is not { IsEditor: true })
+                if (!WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
                 {
                     //set text via the property to refresh the UI
                     Name = name;

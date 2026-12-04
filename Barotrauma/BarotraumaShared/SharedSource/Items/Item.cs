@@ -480,7 +480,7 @@ namespace Barotrauma
         public bool IsInteractable(Character character, bool allowHiddenItems = false)
         {
 #if CLIENT
-            if (Screen.Selected is EditorScreen)
+            if (WorldContext.Current.IsInEditorScreen) // MODIFIED (two worlds): world check
             {
                 return true;
             }
@@ -612,7 +612,7 @@ namespace Barotrauma
                     {
                         //fully intialized = scaling after the item has been created
                         //if this happens in the editor, refresh the transform to get the rect to match the position of the physics body
-                        if (Screen.Selected is { IsEditor: true }) { UpdateTransform(); }                           
+                        if (WorldContext.Current.IsInEditorScreen) { UpdateTransform(); }                            // MODIFIED (two worlds): world check
                     }
                     else
                     {
@@ -2044,7 +2044,7 @@ namespace Barotrauma
             }
 
             // Refresh items without a body in editors so vents (or other static items that do something with hulls) know which hull they are in after being moved
-            if ((body != null || Screen.Selected is { IsEditor: true }) && Submarine is not { Loading: true }) { FindHull(); }
+            if ((body != null || WorldContext.Current.IsInEditorScreen) && Submarine is not { Loading: true }) { FindHull(); } // MODIFIED (two worlds): world check
         }
 
         public Rectangle TransformTrigger(Rectangle trigger, bool world = false)
