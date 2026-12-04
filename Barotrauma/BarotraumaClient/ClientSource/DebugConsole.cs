@@ -411,7 +411,7 @@ namespace Barotrauma
 
             commands.Add(new Command("autohull", "", (string[] args) =>
             {
-                if (Screen.Selected != GameMain.SubEditorScreen) return;
+                if (!WorldContext.Current.IsBeingEdited) return; // MODIFIED (two worlds): world check
 
                 if (MapEntity.MapEntityList.Any(e => e is Hull || e is Gap))
                 {
@@ -1029,7 +1029,7 @@ namespace Barotrauma
 
             commands.Add(new Command("multiplylights", "Multiplies the colors of all the static lights in the sub with the given Vector4 value (for example, 1,1,1,0.5).", (string[] args) =>
             {
-                if (Screen.Selected != GameMain.SubEditorScreen || args.Length < 1)
+                if (!WorldContext.Current.IsBeingEdited || args.Length < 1) // MODIFIED (two worlds): world check
                 {
                     ThrowError("The multiplylights command can only be used in the submarine editor.");
                 }
@@ -1088,7 +1088,7 @@ namespace Barotrauma
 
             commands.Add(new Command("color|colour", "Change color (as bytes from 0 to 255) of the selected item/structure instances. Applied only in the subeditor.", (string[] args) =>
             {
-                if (Screen.Selected == GameMain.SubEditorScreen)
+                if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
                 {
                     if (!MapEntity.SelectedAny)
                     {
@@ -1180,7 +1180,7 @@ namespace Barotrauma
 
             commands.Add(new Command("resetall", "Reset all items and structures to prefabs. Only applicable in the subeditor.", args =>
             {
-                if (Screen.Selected == GameMain.SubEditorScreen)
+                if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
                 {
                     Item.ItemList.ForEach(i => i.Reset());
                     Structure.WallList.ForEach(s => s.Reset());
@@ -1203,7 +1203,7 @@ namespace Barotrauma
             commands.Add(new Command("resetentitiesbyidentifier", "resetentitiesbyidentifier [tag/identifier]: Reset items and structures with the given tag/identifier to prefabs. Only applicable in the subeditor.", args =>
             {
                 if (args.Length == 0) { return; }
-                if (Screen.Selected == GameMain.SubEditorScreen)
+                if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
                 {
                     bool entityFound = false;
                     foreach (MapEntity entity in MapEntity.MapEntityList)
@@ -1247,7 +1247,7 @@ namespace Barotrauma
 
             commands.Add(new Command("resetselected", "Reset selected items and structures to prefabs. Only applicable in the subeditor.", args =>
             {
-                if (Screen.Selected == GameMain.SubEditorScreen)
+                if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
                 {
                     if (MapEntity.SelectedList.Count == 0)
                     {
@@ -1289,7 +1289,7 @@ namespace Barotrauma
 
             commands.Add(new Command("alpha", "Change the alpha (as bytes from 0 to 255) of the selected item/structure instances. Applied only in the subeditor.", (string[] args) =>
             {
-                if (Screen.Selected == GameMain.SubEditorScreen)
+                if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
                 {
                     if (!MapEntity.SelectedAny)
                     {
@@ -2777,7 +2777,7 @@ namespace Barotrauma
 
             commands.Add(new Command("setplanthealth", "setplanthealth [value]: Sets the health of the selected plant in sub editor.", (string[] args) =>
             {
-                if (1 > args.Length || Screen.Selected != GameMain.SubEditorScreen) { return; }
+                if (1 > args.Length || !WorldContext.Current.IsBeingEdited) { return; } // MODIFIED (two worlds): world check
 
                 string arg = args[0];
 
@@ -2923,7 +2923,7 @@ namespace Barotrauma
             
             commands.Add(new Command("listcontainertags", "Lists all container tags on the submarine.", (string[] args) =>
             {
-                if (Screen.Selected != GameMain.SubEditorScreen)
+                if (!WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
                 {
                     ThrowError("This command can only be used in the sub editor.");
                     return;
@@ -2967,7 +2967,7 @@ namespace Barotrauma
             commands.Add(new Command("refreshrect", "Updates the dimensions of the selected items to match the ones defined in the prefab. Applied only in the subeditor.", (string[] args) =>
             {
                 //TODO: maybe do this automatically during loading when possible?
-                if (Screen.Selected == GameMain.SubEditorScreen)
+                if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
                 {
                     if (!MapEntity.SelectedAny)
                     {
@@ -3445,7 +3445,7 @@ namespace Barotrauma
 
             commands.Add(new Command("getproperties", "Goes through the MapEntity prefabs and checks their serializable properties for localization issues.", (string[] args) =>
             {
-                if (Screen.Selected != GameMain.SubEditorScreen) return;
+                if (!WorldContext.Current.IsBeingEdited) return; // MODIFIED (two worlds): world check
                 foreach (MapEntityPrefab ep in MapEntityPrefab.List)
                 {
                     ep.DebugCreateInstance();

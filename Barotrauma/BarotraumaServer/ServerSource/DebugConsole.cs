@@ -1423,7 +1423,7 @@ namespace Barotrauma
 
             commands.Add(new Command("startgame|startround|start", "start/startgame/startround: Start a new round.", (string[] args) =>
             {
-                if (Screen.Selected == GameMain.GameScreen) { return; }
+                if (WorldContext.Current.IsBeingPlayed) { return; } // MODIFIED (two worlds): world check
                 if (GameMain.GameSession?.GameMode is MultiPlayerCampaign mpCampaign && 
                     GameMain.NetLobbyScreen.SelectedMode == GameModePreset.MultiPlayerCampaign)
                 {
@@ -2747,7 +2747,7 @@ namespace Barotrauma
 
             commands.Add(new Command("readycheck", "Commence a ready check.", (string[] args) =>
             {
-                if (Screen.Selected == GameMain.GameScreen && GameMain.NetworkMember != null)
+                if (WorldContext.Current.IsBeingPlayed && GameMain.NetworkMember != null) // MODIFIED (two worlds): world check
                 {
                     CrewManager crewManager = GameMain.GameSession?.CrewManager;
                     if (crewManager != null && crewManager.ActiveReadyCheck == null)
@@ -2766,7 +2766,7 @@ namespace Barotrauma
                 "readycheck",
                 (senderClient, cursorWorldPos, args) =>
                 {
-                    if (Screen.Selected == GameMain.GameScreen && GameMain.NetworkMember != null && !(GameMain.GameSession?.GameMode?.IsSinglePlayer ?? true))
+                    if (WorldContext.Current.IsBeingPlayed && GameMain.NetworkMember != null && !(GameMain.GameSession?.GameMode?.IsSinglePlayer ?? true)) // MODIFIED (two worlds): world check
                     {
                         CrewManager crewManager = GameMain.GameSession?.CrewManager;
                         if (crewManager != null && crewManager.ActiveReadyCheck == null)

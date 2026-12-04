@@ -3250,7 +3250,7 @@ namespace Barotrauma
         
         private static void TeleportCharacter(Vector2 cursorWorldPos, Character controlledCharacter, string[] args)
         {
-            if (Screen.Selected != GameMain.GameScreen)
+            if (!WorldContext.Current.IsBeingPlayed) // MODIFIED (two worlds): world check
             {
                 NewMessage("Cannot teleport a character in the menu or the editor screens.", color: Color.Yellow);
                 return;
