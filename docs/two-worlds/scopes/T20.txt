@@ -1,0 +1,7 @@
+Barotrauma/BarotraumaShared/SharedSource/Map/WorldContext/WorldContext.Lifecycle.cs
+Barotrauma/BarotraumaClient/ClientSource/Map/WorldContext/WorldContext.Lifecycle.cs
+Barotrauma/BarotraumaServer/ServerSource/Map/WorldContext/WorldContext.Lifecycle.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/WorldContext/WorldContext.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/Submarine.cs
+Barotrauma/BarotraumaTest/WorldContextIsolationTests.cs
+docs/two-worlds/reports/T20.md
