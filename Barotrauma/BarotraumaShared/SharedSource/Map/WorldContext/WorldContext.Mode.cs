@@ -23,6 +23,21 @@ namespace Barotrauma
         /// </summary>
         public bool IsBeingPlayed => fixedKind is WorldContextKind kind
             ? kind != WorldContextKind.Editor
-            : Screen.Selected is GameScreen;
+            : Screen.Selected is GameScreen || DefaultWorldRunsInBackground;
+
+        /// <summary>
+        /// True while the default world is a game round that keeps running in the background,
+        /// while another screen (e.g. the in-round submarine editor) is displayed in another world.
+        /// The default world then stays a game world being played, whatever screen is selected.
+        /// </summary>
+        public static bool DefaultWorldRunsInBackground { get; internal set; }
+
+        /// <summary>
+        /// The world a screen works in: the world it updates, draws, and is selected/deselected in.
+        /// Returns <see cref="Current"/> unless another world is attached to that screen (in-round submarine editor).
+        /// </summary>
+        public static WorldContext ForScreen(Screen? screen) => (screen == null ? null : ResolveScreenContext(screen)) ?? Current;
+
+        private static partial WorldContext? ResolveScreenContext(Screen screen);
     }
 }

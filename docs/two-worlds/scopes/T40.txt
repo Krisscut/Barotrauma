@@ -1,0 +1,10 @@
+Barotrauma/BarotraumaShared/SharedSource/Map/WorldContext/WorldContext.Mode.cs
+Barotrauma/BarotraumaClient/ClientSource/Map/WorldContext/WorldContext.cs
+Barotrauma/BarotraumaServer/ServerSource/Map/WorldContext/WorldContext.cs
+Barotrauma/BarotraumaShared/SharedSource/Screens/Screen.cs
+Barotrauma/BarotraumaClient/ClientSource/Map/Lights/LightManager.cs
+Barotrauma/BarotraumaClient/ClientSource/Shipyard/**
+Barotrauma/BarotraumaClient/ClientSource/GameMain.cs
+Barotrauma/BarotraumaClient/ClientSource/Screens/SubEditorScreen.cs
+Barotrauma/BarotraumaClient/ClientSource/DebugConsole.cs
+docs/two-worlds/**

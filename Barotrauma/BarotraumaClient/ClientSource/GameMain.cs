@@ -753,6 +753,9 @@ namespace Barotrauma
                     hook((float)Timing.Step);
                 }
 
+                // MODIFIED (two worlds): open/close the in-round editor between two update steps, outside of any world scope
+                ShipyardSession.ProcessRequests();
+
                 fixedTime.IsRunningSlowly = gameTime.IsRunningSlowly;
                 TimeSpan addTime = new TimeSpan(0, 0, 0, 0, 16);
                 fixedTime.ElapsedGameTime = addTime;
@@ -997,6 +1000,9 @@ namespace Barotrauma
                     }
 #endif
 
+                    // MODIFIED (two worlds): the selected screen, its GUI and the console work in the screen's world
+                    using (WorldContext.Enter(WorldContext.ForScreen(Screen.Selected)))
+                    {
                     Screen.Selected.AddToGUIUpdateList();
 
                     Client?.AddToGUIUpdateList();
@@ -1011,6 +1017,8 @@ namespace Barotrauma
 
                     if (!Paused)
                     {
+                        // MODIFIED (two worlds): the round keeps running while the in-round editor is displayed
+                        ShipyardSession.Active?.UpdateGameWorld(Timing.Step);
                         Screen.Selected.Update(Timing.Step);
                     }
                     else if (ObjectiveManager.ContentRunning && GameSession?.GameMode is TutorialMode tutorialMode)
@@ -1033,6 +1041,7 @@ namespace Barotrauma
                     Client?.Update((float)Timing.Step);
 
                     GUI.Update((float)Timing.Step);
+                    } // MODIFIED (two worlds): end of the screen's world scope
 
 #if DEBUG
                     if (DebugDraw && GUI.MouseOn != null && PlayerInput.IsCtrlDown() && PlayerInput.KeyHit(Keys.G))
@@ -1141,7 +1150,11 @@ namespace Barotrauma
             }
             else if (HasLoaded)
             {
-                Screen.Selected.Draw(deltaTime, base.GraphicsDevice, spriteBatch);
+                // MODIFIED (two worlds): the selected screen is drawn in its own world
+                using (WorldContext.Enter(WorldContext.ForScreen(Screen.Selected)))
+                {
+                    Screen.Selected.Draw(deltaTime, base.GraphicsDevice, spriteBatch);
+                }
             }
 
             if (DebugDraw && GUI.MouseOn != null)

@@ -454,7 +454,15 @@ namespace Barotrauma
                     msgBox.Buttons[0].OnClicked = (yesBtn, userdata) =>
                     {
                         GUIMessageBox.CloseAll();
-                        GameMain.MainMenuScreen.Select();
+                        // MODIFIED (two worlds): the in-round editor goes back to the round, not to the main menu
+                        if (ShipyardSession.Active != null)
+                        {
+                            ShipyardSession.RequestClose();
+                        }
+                        else
+                        {
+                            GameMain.MainMenuScreen.Select();
+                        }
                         return true;
                     };
                     msgBox.Buttons[0].OnClicked += msgBox.Close;

@@ -110,10 +110,12 @@ namespace Barotrauma.Lights
             highlightRaster = Sprite.LoadTexture("Content/UI/HighlightRaster.png");
             gapGlowTexture = Sprite.LoadTexture("Content/Lights/pointlight_rays.png");
 
-            GameMain.Instance.ResolutionChanged += () =>
+            // MODIFIED (two worlds): keep the handler so that Dispose can unsubscribe it
+            resolutionChangedHandler = () =>
             {
                 CreateRenderTargets(graphics);
             };
+            GameMain.Instance.ResolutionChanged += resolutionChangedHandler;
 
             CrossThread.RequestExecutionOnMainThread(() =>
             {
@@ -225,9 +227,31 @@ namespace Barotrauma.Lights
             }
         }
 
+        // MODIFIED (two worlds): a light manager that belongs to a world other than the default one is disposed with its world
+        private volatile bool disposed;
+        private readonly Action resolutionChangedHandler;
+
+        /// <summary>
+        /// Stops the raycast thread and releases the render targets. Only for light managers of worlds other than the default one
+        /// (the default world's light manager lives as long as the game).
+        /// </summary>
+        public void Dispose()
+        {
+            if (disposed) { return; }
+            disposed = true;
+            GameMain.Instance.ResolutionChanged -= resolutionChangedHandler;
+            CrossThread.RequestExecutionOnMainThread(() =>
+            {
+                LightMap?.Dispose();
+                LimbLightMap?.Dispose();
+                HighlightMap?.Dispose();
+                LosTexture?.Dispose();
+            });
+        }
+
         private void UpdateRayCasts()
         {
-            while (true)
+            while (!disposed)
             {
                 lock (mutex)
                 {

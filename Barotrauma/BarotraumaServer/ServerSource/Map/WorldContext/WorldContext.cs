@@ -6,5 +6,7 @@ namespace Barotrauma
     public sealed partial class WorldContext
     {
         private static partial WorldContextKind DeriveKindFromGameState() => WorldContextKind.Game;
+
+        private static partial WorldContext? ResolveScreenContext(Screen screen) => null;
     }
 }

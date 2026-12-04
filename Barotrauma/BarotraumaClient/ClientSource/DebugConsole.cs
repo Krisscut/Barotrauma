@@ -488,6 +488,18 @@ namespace Barotrauma
                 Entity.Spawner = null;
             }, isCheat: true));
 
+            // MODIFIED (two worlds): open the submarine editor during a single player round, while the round keeps running
+            commands.Add(new Command("shipyard", "shipyard [close]: Edit the current submarine in the submarine editor while the round keeps running in the background (single player, experimental). \"shipyard close\" goes back to the round.", (string[] args) =>
+            {
+                if (args.Length > 0 && args[0].Equals("close", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (ShipyardSession.Active == null) { ThrowError("The shipyard is not open."); return; }
+                    ShipyardSession.RequestClose();
+                    return;
+                }
+                ShipyardSession.RequestOpen();
+            }));
+
             commands.Add(new Command("editparticles|particleeditor", "editparticles/particleeditor: Switch to the Particle Editor to edit particle effects.", (string[] args) =>
             {
                 GameMain.ParticleEditorScreen.Select();

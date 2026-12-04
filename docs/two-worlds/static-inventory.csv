@@ -1298,3 +1298,7 @@ RestSharp.Contrib;RestSharp.Contrib.HttpEncoder;entitiesLock;Object;;field;priva
 RestSharp.Contrib;RestSharp.Contrib.HttpEncoder;hexChars;Char[];;field;private;client;content;;;
 Barotrauma;Barotrauma.WorldContext;Default;WorldContext;readonly;property;public;both;process;;two-worlds: the context mechanism itself;
 Barotrauma;Barotrauma.WorldContext;threadCurrent;WorldContext;;field;private;both;process;;two-worlds: the context mechanism itself;
+Barotrauma;Barotrauma.WorldContext;DefaultWorldRunsInBackground;Boolean;;auto-property;public;both;process;;true while the round runs in the background of the in-round editor (T40);
+Barotrauma;Barotrauma.ShipyardSession;Active;ShipyardSession;;auto-property;public;client;process;;the open in-round editor session (T40);
+Barotrauma;Barotrauma.ShipyardSession;openRequested;Boolean;;field;private;client;process;;pending open request, processed between update steps (T40);
+Barotrauma;Barotrauma.ShipyardSession;closeRequested;Boolean;;field;private;client;process;;pending close request, processed between update steps (T40);

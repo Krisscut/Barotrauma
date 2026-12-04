@@ -17,6 +17,8 @@
         {
             if (Selected != null && Selected != this)
             {
+                // MODIFIED (two worlds): the previous screen is deselected in its own world
+                using var previousScreenWorld = WorldContext.Enter(WorldContext.ForScreen(Selected));
                 Selected.Deselect();
 #if CLIENT
                 GameMain.ParticleManager.ClearParticles();
