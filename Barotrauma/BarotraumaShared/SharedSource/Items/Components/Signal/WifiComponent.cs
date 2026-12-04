@@ -10,7 +10,8 @@ namespace Barotrauma.Items.Components
 {
     public partial class WifiComponent : ItemComponent, IServerSerializable, IClientSerializable
     {
-        private static readonly List<WifiComponent> list = new List<WifiComponent>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        private static List<WifiComponent> list => WorldContext.Current.WifiComponents;
 
         const int ChannelMemorySize = 10;
 

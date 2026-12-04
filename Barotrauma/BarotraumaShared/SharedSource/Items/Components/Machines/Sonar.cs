@@ -8,7 +8,8 @@ namespace Barotrauma.Items.Components
 {
     partial class Sonar : Powered, IServerSerializable, IClientSerializable
     {
-        public static List<Sonar> SonarList = new List<Sonar>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        public static List<Sonar> SonarList { get => WorldContext.Current.SonarList; set => WorldContext.Current.SonarList = value; }
 
         public enum Mode
         {

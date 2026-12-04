@@ -16,7 +16,8 @@ namespace Barotrauma.Items.Components
         /// All light sources that emit plant light (PlantLight > 0 and currently on).
         /// Used for raycast-based plant light calculations.
         /// </summary>
-        public static readonly HashSet<LightComponent> ActivePlantLightSources = new HashSet<LightComponent>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        public static HashSet<LightComponent> ActivePlantLightSources => WorldContext.Current.ActivePlantLightSources;
 
         private Color lightColor;
         /// <summary>

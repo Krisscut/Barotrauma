@@ -5,7 +5,8 @@ namespace Barotrauma.Items.Components
 {
     public partial class Ladder : ItemComponent
     {
-        public static List<Ladder> List { get; } = new List<Ladder>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        public static List<Ladder> List => WorldContext.Current.Ladders;
 
         public Ladder(Item item, ContentXElement element)
             : base(item, element)

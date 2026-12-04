@@ -10,7 +10,8 @@ namespace Barotrauma.Items.Components
 {
     partial class ElectricalDischarger : Powered, IServerSerializable
     {
-        private static readonly List<ElectricalDischarger> list = new List<ElectricalDischarger>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        private static List<ElectricalDischarger> list => WorldContext.Current.ElectricalDischargers;
         public static IEnumerable<ElectricalDischarger> List
         {
             get { return list; }

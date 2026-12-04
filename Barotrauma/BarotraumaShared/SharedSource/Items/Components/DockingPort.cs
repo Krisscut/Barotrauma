@@ -24,7 +24,8 @@ namespace Barotrauma.Items.Components
             Right
         }
 
-        private static readonly List<DockingPort> list = new List<DockingPort>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        private static List<DockingPort> list => WorldContext.Current.DockingPorts;
         public static IEnumerable<DockingPort> List
         {
             get { return list; }

@@ -64,15 +64,18 @@ namespace Barotrauma.Items.Components
         /// <summary>
         /// List of all powered ItemComponents
         /// </summary>
-        private static readonly List<Powered> poweredList = new List<Powered>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        private static List<Powered> poweredList => WorldContext.Current.PoweredList;
         public static IEnumerable<Powered> PoweredList
         {
             get { return poweredList; }
         }
 
-        public static readonly HashSet<Connection> ChangedConnections = new HashSet<Connection>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        public static HashSet<Connection> ChangedConnections => WorldContext.Current.ChangedConnections;
 
-        public readonly static Dictionary<int, GridInfo> Grids = new Dictionary<int, GridInfo>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        public static Dictionary<int, GridInfo> Grids => WorldContext.Current.PowerGrids;
 
         /// <summary>
         /// The amount of power currently consumed by the item. Negative values mean that the item is providing power to connected items

@@ -21,7 +21,8 @@ namespace Barotrauma.Items.Components
             spreadPool = Enumerable.Range(0, byte.MaxValue + 1).Select(f => (float)random.NextDouble() - 0.5f).ToImmutableArray();            
         }
 
-        public static byte SpreadCounter { get; private set; }
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        public static byte SpreadCounter { get => WorldContext.Current.ProjectileSpreadCounter; private set => WorldContext.Current.ProjectileSpreadCounter = value; }
 
         public static void ResetSpreadCounter()
         {

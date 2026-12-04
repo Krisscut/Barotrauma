@@ -14,7 +14,8 @@ namespace Barotrauma.Items.Components
 {
     public partial class Door : Pickable, IDrawableComponent, IServerSerializable, IRepairToolDamageable
     {
-        private static readonly HashSet<Door> doorList = new HashSet<Door>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        private static HashSet<Door> doorList => WorldContext.Current.Doors;
 
         public static IReadOnlyCollection<Door> DoorList { get { return doorList; } }
 

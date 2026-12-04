@@ -40,7 +40,8 @@ namespace Barotrauma.Items.Components
         /// </summary>
         public static IReadOnlyCollection<IDrawableComponent> DrawInLightMap => _drawInLightMap;
 
-        protected static readonly HashSet<IDrawableComponent> _drawInLightMap = new HashSet<IDrawableComponent>();
+        // MODIFIED (two worlds): moved to WorldContext.ItemComponents
+        protected static HashSet<IDrawableComponent> _drawInLightMap => WorldContext.Current.DrawInLightMap;
 
         private bool isActive;
 
