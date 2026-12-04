@@ -17,6 +17,20 @@ namespace Barotrauma.Shipyard
         void Refund(int amount);
     }
 
+    /// <summary>
+    /// Where the shipyard takes materials from and gives them back to (implemented by the game: the outpost's storage,
+    /// or a dedicated cabinet if the crew configured one).
+    /// </summary>
+    public interface IShipyardStorage
+    {
+        /// <summary>True if every material is available in the listed amounts. Changes nothing.</summary>
+        bool Has(IReadOnlyList<ShipyardMaterial> materials);
+        /// <summary>Takes all the materials, or nothing and returns false.</summary>
+        bool TryTake(IReadOnlyList<ShipyardMaterial> materials);
+        /// <summary>Gives the materials back.</summary>
+        void Return(IReadOnlyList<ShipyardMaterial> materials);
+    }
+
     /// <summary>Lifecycle state of a <see cref="ShipyardPlan"/>.</summary>
     public enum ShipyardPlanState
     {
@@ -35,8 +49,15 @@ namespace Barotrauma.Shipyard
         Refund
     }
 
-    /// <summary>One money movement of a plan. <paramref name="Sequence"/> is unique per ledger (deterministic, no timestamps).</summary>
-    public sealed record ShipyardReceipt(int Sequence, ShipyardReceiptKind Kind, int Amount);
+    /// <summary>
+    /// One movement of money and materials of a plan. <paramref name="Sequence"/> is unique per ledger (deterministic, no timestamps).
+    /// <paramref name="Materials"/> is null or empty when no material moved.
+    /// </summary>
+    public sealed record ShipyardReceipt(int Sequence, ShipyardReceiptKind Kind, int Amount, IReadOnlyList<ShipyardMaterial>? Materials = null)
+    {
+        /// <summary>The materials moved, never null.</summary>
+        public IReadOnlyList<ShipyardMaterial> MaterialList => Materials ?? System.Array.Empty<ShipyardMaterial>();
+    }
 
     /// <summary>Why a shipyard operation was refused.</summary>
     public enum ShipyardFailure
@@ -44,6 +65,8 @@ namespace Barotrauma.Shipyard
         None,
         /// <summary>The wallet balance is too low to pay the plan.</summary>
         NotEnoughMoney,
+        /// <summary>The storage does not hold all the materials of the plan.</summary>
+        NotEnoughMaterials,
         /// <summary>The plan is not in a state that allows this operation.</summary>
         InvalidState,
         /// <summary>Rollback: a plan applied after this one has not been rolled back yet.</summary>
@@ -58,10 +81,14 @@ namespace Barotrauma.Shipyard
     /// <param name="Charged">Money taken from the wallet by this operation.</param>
     /// <param name="Refunded">Money given back to the wallet by this operation.</param>
     /// <param name="RestoredDesign">Rollback only: the previous design to put back (may be null if none was stored).</param>
-    public sealed record ShipyardResult(bool Success, ShipyardFailure Failure, int Charged = 0, int Refunded = 0, XElement? RestoredDesign = null)
+    /// <param name="MaterialsTaken">Materials taken from the storage by this operation (null if none).</param>
+    /// <param name="MaterialsReturned">Materials given back to the storage by this operation (null if none).</param>
+    public sealed record ShipyardResult(bool Success, ShipyardFailure Failure, int Charged = 0, int Refunded = 0, XElement? RestoredDesign = null,
+                                        IReadOnlyList<ShipyardMaterial>? MaterialsTaken = null, IReadOnlyList<ShipyardMaterial>? MaterialsReturned = null)
     {
-        internal static ShipyardResult Ok(int charged = 0, int refunded = 0, XElement? restored = null) =>
-            new ShipyardResult(true, ShipyardFailure.None, charged, refunded, restored);
+        internal static ShipyardResult Ok(int charged = 0, int refunded = 0, XElement? restored = null,
+                                          IReadOnlyList<ShipyardMaterial>? taken = null, IReadOnlyList<ShipyardMaterial>? returned = null) =>
+            new ShipyardResult(true, ShipyardFailure.None, charged, refunded, restored, taken, returned);
 
         internal static ShipyardResult Fail(ShipyardFailure failure) => new ShipyardResult(false, failure);
     }
@@ -87,6 +114,8 @@ namespace Barotrauma.Shipyard
         public string Name { get; internal set; }
         /// <summary>Price of the plan; can only change while Draft.</summary>
         public int Cost { get; internal set; }
+        /// <summary>Materials the plan costs (<see cref="ShipyardBill.Totals"/>); can only change while Draft. Never null.</summary>
+        public IReadOnlyList<ShipyardMaterial> Materials { get; internal set; } = System.Array.Empty<ShipyardMaterial>();
         public ShipyardPlanState State { get; internal set; }
         /// <summary>The new design (root &lt;Submarine&gt; element), if any.</summary>
         public XElement? Design { get; internal set; }
@@ -101,5 +130,15 @@ namespace Barotrauma.Shipyard
 
         /// <summary>Charges minus refunds: what the shipyard currently holds for this plan (exactly what a cancel or rollback gives back).</summary>
         public int PaidAmount => receipts.Sum(r => r.Kind == ShipyardReceiptKind.Charge ? r.Amount : -r.Amount);
+
+        /// <summary>Materials taken minus materials returned, per key (positive amounts only, ordered by key): exactly what a cancel or rollback gives back.</summary>
+        public IReadOnlyList<ShipyardMaterial> PaidMaterials =>
+            receipts
+                .SelectMany(r => r.MaterialList.Select(m => (m.Key, Amount: r.Kind == ShipyardReceiptKind.Charge ? (long)m.Amount : -(long)m.Amount)))
+                .GroupBy(m => m.Key, System.StringComparer.OrdinalIgnoreCase)
+                .Select(g => new ShipyardMaterial(g.First().Key, (int)g.Sum(m => m.Amount)))
+                .Where(m => m.Amount != 0)
+                .OrderBy(m => m.Key, System.StringComparer.OrdinalIgnoreCase)
+                .ToList();
     }
 }

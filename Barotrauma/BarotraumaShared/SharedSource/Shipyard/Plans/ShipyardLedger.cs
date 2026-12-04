@@ -9,13 +9,15 @@ using System.Xml.Linq;
 namespace Barotrauma.Shipyard
 {
     /// <summary>
-    /// All shipyard plans of one submarine, in creation order. Pure logic: money goes through <see cref="IShipyardWallet"/>.
+    /// All shipyard plans of one submarine, in creation order. Pure logic: money goes through <see cref="IShipyardWallet"/>,
+    /// materials through <see cref="IShipyardStorage"/>.
     /// Normal player mistakes return a failed <see cref="ShipyardResult"/>; <see cref="ArgumentException"/> is for programming errors
     /// (unknown plan id, negative cost, null wallet).
     /// </summary>
     public sealed class ShipyardLedger
     {
-        private const int FormatVersion = 1;
+        /// <summary>2 adds materials (plan and receipts); version 1 saves still load.</summary>
+        private const int FormatVersion = 2;
 
         private readonly List<ShipyardPlan> plans = new List<ShipyardPlan>();
         private int nextId = 1;
@@ -36,24 +38,27 @@ namespace Barotrauma.Shipyard
         public ShipyardPlan? LatestApplied =>
             plans.Where(p => p.State == ShipyardPlanState.Applied).OrderByDescending(p => p.AppliedOrder).FirstOrDefault();
 
-        /// <summary>Creates a new plan in the Draft state. The design is copied.</summary>
-        public ShipyardPlan CreateDraft(string name, int cost, XElement? design)
+        /// <summary>Creates a new plan in the Draft state. The design is copied. <paramref name="materials"/>: see <see cref="ShipyardPlan.Materials"/>.</summary>
+        public ShipyardPlan CreateDraft(string name, int cost, XElement? design, IReadOnlyList<ShipyardMaterial>? materials = null)
         {
             if (name == null) { throw new ArgumentNullException(nameof(name)); }
             CheckCost(cost);
-            var plan = new ShipyardPlan(nextId++, name, cost, Copy(design));
+            var normalized = Normalize(materials);
+            var plan = new ShipyardPlan(nextId++, name, cost, Copy(design)) { Materials = normalized };
             plans.Add(plan);
             return plan;
         }
 
-        /// <summary>Changes cost and design of a Draft plan.</summary>
-        public ShipyardResult UpdateDraft(int planId, int cost, XElement? design)
+        /// <summary>Changes cost, design and materials (null: none) of a Draft plan.</summary>
+        public ShipyardResult UpdateDraft(int planId, int cost, XElement? design, IReadOnlyList<ShipyardMaterial>? materials = null)
         {
             var plan = Get(planId);
             CheckCost(cost);
+            var normalized = Normalize(materials);
             if (plan.State != ShipyardPlanState.Draft) { return ShipyardResult.Fail(ShipyardFailure.InvalidState); }
             plan.Cost = cost;
             plan.Design = Copy(design);
+            plan.Materials = normalized;
             return ShipyardResult.Ok();
         }
 
@@ -66,16 +71,27 @@ namespace Barotrauma.Shipyard
             return ShipyardResult.Ok();
         }
 
-        /// <summary>Queued to UnderConstruction: pays the full cost, or fails with <see cref="ShipyardFailure.NotEnoughMoney"/> and changes nothing.</summary>
-        public ShipyardResult StartConstruction(int planId, IShipyardWallet wallet)
+        /// <summary>
+        /// Queued to UnderConstruction: pays the full cost and takes all the materials, or fails with <see cref="ShipyardFailure.NotEnoughMoney"/>
+        /// or <see cref="ShipyardFailure.NotEnoughMaterials"/> and changes nothing. <paramref name="storage"/> is required when the plan has materials.
+        /// </summary>
+        public ShipyardResult StartConstruction(int planId, IShipyardWallet wallet, IShipyardStorage? storage = null)
         {
             if (wallet == null) { throw new ArgumentNullException(nameof(wallet)); }
             var plan = Get(planId);
             if (plan.State != ShipyardPlanState.Queued) { return ShipyardResult.Fail(ShipyardFailure.InvalidState); }
-            if (wallet.Balance < plan.Cost || !wallet.TryCharge(plan.Cost)) { return ShipyardResult.Fail(ShipyardFailure.NotEnoughMoney); }
-            AddReceipt(plan, ShipyardReceiptKind.Charge, plan.Cost);
+            bool hasMaterials = plan.Materials.Count > 0;
+            if (hasMaterials && storage == null) { throw new ArgumentNullException(nameof(storage), $"Plan {planId} costs materials."); }
+            if (wallet.Balance < plan.Cost) { return ShipyardResult.Fail(ShipyardFailure.NotEnoughMoney); }
+            if (hasMaterials && (!storage!.Has(plan.Materials) || !storage.TryTake(plan.Materials))) { return ShipyardResult.Fail(ShipyardFailure.NotEnoughMaterials); }
+            if (!wallet.TryCharge(plan.Cost))
+            {
+                if (hasMaterials) { storage!.Return(plan.Materials); }
+                return ShipyardResult.Fail(ShipyardFailure.NotEnoughMoney);
+            }
+            AddReceipt(plan, ShipyardReceiptKind.Charge, plan.Cost, hasMaterials ? plan.Materials : null);
             plan.State = ShipyardPlanState.UnderConstruction;
-            return ShipyardResult.Ok(charged: plan.Cost);
+            return ShipyardResult.Ok(charged: plan.Cost, taken: hasMaterials ? plan.Materials : null);
         }
 
         /// <summary>UnderConstruction to Applied. <paramref name="previousDesign"/> is the design being replaced, kept for rollback.</summary>
@@ -89,19 +105,23 @@ namespace Barotrauma.Shipyard
             return ShipyardResult.Ok();
         }
 
-        /// <summary>Draft/Queued/UnderConstruction to Cancelled. Refunds 100% of what was paid (nothing before construction).</summary>
-        public ShipyardResult Cancel(int planId, IShipyardWallet wallet)
+        /// <summary>
+        /// Draft/Queued/UnderConstruction to Cancelled. Refunds 100% of what was paid, money and materials (nothing before construction).
+        /// <paramref name="storage"/> is required when materials were paid.
+        /// </summary>
+        public ShipyardResult Cancel(int planId, IShipyardWallet wallet, IShipyardStorage? storage = null)
         {
             if (wallet == null) { throw new ArgumentNullException(nameof(wallet)); }
             var plan = Get(planId);
+            CheckStorageForRefund(plan, storage);
             switch (plan.State)
             {
                 case ShipyardPlanState.Draft:
                 case ShipyardPlanState.Queued:
                 case ShipyardPlanState.UnderConstruction:
-                    int refunded = RefundAll(plan, wallet);
+                    var (refunded, returned) = RefundAll(plan, wallet, storage);
                     plan.State = ShipyardPlanState.Cancelled;
-                    return ShipyardResult.Ok(refunded: refunded);
+                    return ShipyardResult.Ok(refunded: refunded, returned: returned);
                 default:
                     return ShipyardResult.Fail(ShipyardFailure.InvalidState);
             }
@@ -109,18 +129,20 @@ namespace Barotrauma.Shipyard
 
         /// <summary>
         /// Applied to RolledBack. Only the most recently applied plan, and only when no plan is under construction.
-        /// Refunds 100% of what was paid and returns the previous design in <see cref="ShipyardResult.RestoredDesign"/>.
+        /// Refunds 100% of what was paid, money and materials, and returns the previous design in <see cref="ShipyardResult.RestoredDesign"/>.
+        /// <paramref name="storage"/> is required when materials were paid.
         /// </summary>
-        public ShipyardResult Rollback(int planId, IShipyardWallet wallet)
+        public ShipyardResult Rollback(int planId, IShipyardWallet wallet, IShipyardStorage? storage = null)
         {
             if (wallet == null) { throw new ArgumentNullException(nameof(wallet)); }
             var plan = Get(planId);
+            CheckStorageForRefund(plan, storage);
             if (plan.State != ShipyardPlanState.Applied) { return ShipyardResult.Fail(ShipyardFailure.InvalidState); }
             if (plans.Any(p => p.State == ShipyardPlanState.UnderConstruction)) { return ShipyardResult.Fail(ShipyardFailure.ConstructionInProgress); }
             if (LatestApplied != plan) { return ShipyardResult.Fail(ShipyardFailure.NotLatestApplied); }
-            int refunded = RefundAll(plan, wallet);
+            var (refunded, returned) = RefundAll(plan, wallet, storage);
             plan.State = ShipyardPlanState.RolledBack;
-            return ShipyardResult.Ok(refunded: refunded, restored: plan.PreviousDesign == null ? null : new XElement(plan.PreviousDesign));
+            return ShipyardResult.Ok(refunded: refunded, restored: plan.PreviousDesign == null ? null : new XElement(plan.PreviousDesign), returned: returned);
         }
 
         /// <summary>Serializes the ledger (to store in the campaign save).</summary>
@@ -139,14 +161,17 @@ namespace Barotrauma.Shipyard
                     new XAttribute("cost", plan.Cost),
                     new XAttribute("state", plan.State.ToString()),
                     new XAttribute("appliedorder", plan.AppliedOrder));
+                AddMaterials(e, plan.Materials);
                 if (plan.Design != null) { e.Add(new XElement("Design", new XElement(plan.Design))); }
                 if (plan.PreviousDesign != null) { e.Add(new XElement("PreviousDesign", new XElement(plan.PreviousDesign))); }
                 foreach (var r in plan.Receipts)
                 {
-                    e.Add(new XElement("Receipt",
+                    var receipt = new XElement("Receipt",
                         new XAttribute("sequence", r.Sequence),
                         new XAttribute("kind", r.Kind.ToString()),
-                        new XAttribute("amount", r.Amount)));
+                        new XAttribute("amount", r.Amount));
+                    AddMaterials(receipt, r.MaterialList);
+                    e.Add(receipt);
                 }
                 root.Add(e);
             }
@@ -158,7 +183,8 @@ namespace Barotrauma.Shipyard
         {
             if (element == null) { throw new ArgumentNullException(nameof(element)); }
             if (element.Name.LocalName != "ShipyardLedger") { throw new FormatException("Not a ShipyardLedger element."); }
-            if (Int(element, "version") != FormatVersion) { throw new FormatException("Unsupported ShipyardLedger version."); }
+            int version = Int(element, "version");
+            if (version < 1 || version > FormatVersion) { throw new FormatException("Unsupported ShipyardLedger version."); }
             var ledger = new ShipyardLedger
             {
                 nextId = Int(element, "nextid"),
@@ -178,7 +204,8 @@ namespace Barotrauma.Shipyard
                 {
                     State = state,
                     PreviousDesign = Copy(e.Element("PreviousDesign")?.Elements().FirstOrDefault()),
-                    AppliedOrder = Int(e, "appliedorder")
+                    AppliedOrder = Int(e, "appliedorder"),
+                    Materials = LoadMaterials(e, id)
                 };
                 foreach (var r in e.Elements("Receipt"))
                 {
@@ -188,27 +215,76 @@ namespace Barotrauma.Shipyard
                     }
                     int sequence = Int(r, "sequence");
                     if (sequence <= 0 || sequence >= ledger.nextSequence) { throw new FormatException($"Invalid receipt sequence in plan {id}."); }
-                    plan.ReceiptList.Add(new ShipyardReceipt(sequence, kind, Int(r, "amount")));
+                    var materials = LoadMaterials(r, id);
+                    plan.ReceiptList.Add(new ShipyardReceipt(sequence, kind, Int(r, "amount"), materials.Count > 0 ? materials : null));
                 }
-                if (plan.PaidAmount < 0 || plan.AppliedOrder >= ledger.nextAppliedOrder) { throw new FormatException($"Inconsistent plan {id}."); }
+                if (plan.PaidAmount < 0 || plan.PaidMaterials.Any(m => m.Amount < 0) || plan.AppliedOrder >= ledger.nextAppliedOrder) { throw new FormatException($"Inconsistent plan {id}."); }
                 ledger.plans.Add(plan);
             }
             return ledger;
         }
 
-        private int RefundAll(ShipyardPlan plan, IShipyardWallet wallet)
+        private static void CheckStorageForRefund(ShipyardPlan plan, IShipyardStorage? storage)
         {
-            int amount = plan.PaidAmount;
-            if (amount > 0)
+            if (storage == null && plan.PaidMaterials.Count > 0)
             {
-                wallet.Refund(amount);
-                AddReceipt(plan, ShipyardReceiptKind.Refund, amount);
+                throw new ArgumentNullException(nameof(storage), $"Plan {plan.Id} has materials to give back.");
             }
-            return amount;
         }
 
-        private void AddReceipt(ShipyardPlan plan, ShipyardReceiptKind kind, int amount) =>
-            plan.ReceiptList.Add(new ShipyardReceipt(nextSequence++, kind, amount));
+        private (int Money, IReadOnlyList<ShipyardMaterial>? Materials) RefundAll(ShipyardPlan plan, IShipyardWallet wallet, IShipyardStorage? storage)
+        {
+            int amount = plan.PaidAmount;
+            var materials = plan.PaidMaterials;
+            if (amount > 0) { wallet.Refund(amount); }
+            if (materials.Count > 0) { storage!.Return(materials); }
+            if (amount > 0 || materials.Count > 0)
+            {
+                AddReceipt(plan, ShipyardReceiptKind.Refund, amount, materials.Count > 0 ? materials : null);
+            }
+            return (amount, materials.Count > 0 ? materials : null);
+        }
+
+        private void AddReceipt(ShipyardPlan plan, ShipyardReceiptKind kind, int amount, IReadOnlyList<ShipyardMaterial>? materials = null) =>
+            plan.ReceiptList.Add(new ShipyardReceipt(nextSequence++, kind, amount, materials));
+
+        /// <summary>Merges keys case-insensitively (first spelling kept), drops zero amounts, orders by key. Throws on a negative amount or empty key.</summary>
+        private static IReadOnlyList<ShipyardMaterial> Normalize(IReadOnlyList<ShipyardMaterial>? materials)
+        {
+            if (materials == null || materials.Count == 0) { return Array.Empty<ShipyardMaterial>(); }
+            foreach (var m in materials)
+            {
+                if (m == null || string.IsNullOrWhiteSpace(m.Key)) { throw new ArgumentException("A material needs a key.", nameof(materials)); }
+                if (m.Amount < 0) { throw new ArgumentException($"A material amount cannot be negative ({m.Key}).", nameof(materials)); }
+            }
+            return materials
+                .GroupBy(m => m.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(g => new ShipyardMaterial(g.First().Key, (int)Math.Min(g.Sum(m => (long)m.Amount), int.MaxValue)))
+                .Where(m => m.Amount > 0)
+                .OrderBy(m => m.Key, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        private static void AddMaterials(XElement parent, IReadOnlyList<ShipyardMaterial> materials)
+        {
+            foreach (var m in materials)
+            {
+                parent.Add(new XElement("Material", new XAttribute("key", m.Key), new XAttribute("amount", m.Amount)));
+            }
+        }
+
+        private static IReadOnlyList<ShipyardMaterial> LoadMaterials(XElement parent, int planId)
+        {
+            var result = new List<ShipyardMaterial>();
+            foreach (var m in parent.Elements("Material"))
+            {
+                string key = Str(m, "key");
+                int amount = Int(m, "amount");
+                if (string.IsNullOrWhiteSpace(key) || amount <= 0) { throw new FormatException($"Invalid material in plan {planId}."); }
+                result.Add(new ShipyardMaterial(key, amount));
+            }
+            return result;
+        }
 
         private static void CheckCost(int cost)
         {
