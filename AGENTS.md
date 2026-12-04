@@ -11,9 +11,10 @@ Branch `two-worlds/main` of Krisscut/Barotrauma: edit the campaign submarine wit
 
 ```powershell
 dotnet build Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release
-dotnet test Barotrauma\BarotraumaTest\WindowsTest.csproj -c Release --filter "FullyQualifiedName!~TestLidgren"
+dotnet test Barotrauma\BarotraumaTest\WindowsTest.csproj -c Release -p:Platform=x64 --filter "FullyQualifiedName!~TestLidgren"
 ```
 
+- The test build needs `-p:Platform=x64`: without it the client's OpenAL bindings have no `OpenAlDll` and fail to compile. From Git Bash, write `-p:`, not `/p:` (taken for a path).
 - Close the game before building: the running exe locks the DLLs.
 - The client is built to `Barotrauma\bin\ReleaseWindows\net8.0\`. It needs the Steam install's `Content` folder copied next to it. For Home & Harbor, also copy the DLC's `Content` to `DLC\Home & Harbor\Content` there.
 - `StaticWorldStateTests.EveryStaticFieldIsClassified` fails on any static field missing from `docs/two-worlds/static-inventory.csv`, including platform-only ones (two Windows-only OpenAL statics were found this way).

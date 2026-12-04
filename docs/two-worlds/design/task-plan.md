@@ -152,7 +152,8 @@ The 5 checks in `SubEditorScreen.cs` and the 2 in `GameMain.cs` stay with the or
 | **T71** | **Plan state machine** (draft → validated → under construction → applied, plus cancellation), storage in the save, receipts for the full refund. Pure function + tests. | Sonnet | M | **From wave 0** |
 | **T72** | **Automatic checks** on the XML: buoyancy and ballast, power balance, unconnected wires, doors and airlocks, hull holes, docking port alignment. Pure functions + tests. | Sonnet | L | **From wave 0** |
 | **T73** | Applying the plan: replacement in `OwnedSubmarines`, transfer of items, keeping the old version and rollback with a 100% refund | Sonnet (spec by Orch.) | M | After wave 5 |
-| **T74** | UI: cost panel in the editor, queue, catalogue limited to the items unlocked by the DLC research | Sonnet | L | After waves 4 and 7 (T70, T71) |
+| **T74** | UI: cost panel in the editor, queue, catalogue limited to the items unlocked by the DLC research. Lists `ShipyardRules` issues with a "remove the forbidden items" button. Price provider: build price ≥ sell price and deconstruction value (see `balance-rules.md`) | Sonnet | L | After waves 4 and 7 (T70, T71) |
+| **T75** | Balance rules in the editor during a shipyard session: hide loose pick-up items from the entity list, refuse new items in containers, copy/paste without contents or upgrades, read-only editor-only properties; `LockedPropertyChanged` and item-swap checks with a game-side property policy. Spec: `design/balance-rules.md` | Sonnet (spec by Orch.) | M | After wave 4 |
 
 ---
 
@@ -168,7 +169,7 @@ Wave 3: T30…T34                    (5 sessions in parallel)
 Wave 4: T40 (Orch.) → T41, T42, T43 in parallel      → human test
 Wave 5: T50 (Orch.) → T51, T52 in parallel           → human test
 Wave 6: T60 → T61a/b/c in parallel; T62 (Orch.); T63, T64, T65 → human test
-Wave 7: T73, T74
+Wave 7: T73, T74, T75
 ```
 
 At the peak, **8 sessions run in parallel** (wave 1). There are **6 orchestrator tasks**: T00 to T02, T21, T40, T50 and T62, plus the specifications of T20, T51 and T73.

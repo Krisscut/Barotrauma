@@ -33,7 +33,14 @@ namespace Barotrauma.Shipyard
         /// <summary>The items consume more power than the generators can produce.</summary>
         PowerDeficit,
         /// <summary>An attribute needed by a check is missing or cannot be parsed, so the entity was skipped by that check.</summary>
-        MalformedData
+        MalformedData,
+        // Balance rules (ShipyardRules), see docs/two-worlds/design/balance-rules.md
+        /// <summary>A new item is inside a container: contents are made or bought by the crew.</summary>
+        ContentAdded,
+        /// <summary>A new item can be picked up and is neither attached nor contained: it is made or bought by the crew.</summary>
+        LooseItemAdded,
+        /// <summary>An entity has an upgrade level higher than in the current design: upgrades are bought from the upgrade store.</summary>
+        UpgradeAdded
     }
 
     /// <summary>One problem found by <see cref="ShipyardValidator"/>.</summary>

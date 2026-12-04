@@ -27,6 +27,7 @@ How it works: all static "world" state (entities, hulls, characters, submarines,
 | Inventory of every static field (required by a test) | `docs/two-worlds/static-inventory.csv` (raw dumps and guide in `inventory/`) |
 | Tool that dumped the static fields from the built assemblies | `scripts/two-worlds/staticdump/` (`dotnet run -- <assembly.dll> <label>`) |
 | Wave 4 playtest checklist | `docs/two-worlds/playtest/WAVE4-CHECKLIST.md` |
+| Balance rules: the shipyard builds the backbone, never the supplies | `docs/two-worlds/design/balance-rules.md` |
 
 ## Status
 
@@ -39,6 +40,8 @@ Branch `two-worlds/main` on `origin` (Krisscut/Barotrauma). Waves 0 to 4 are don
 
 **Wave 4 playtest, first run (2026-12-04, Windows, computer use):** four bugs found and fixed (crash on open, light errors on close, dead editor toolbar, coroutine errors after a test), most of the checklist passes. Still to run: 7.6 (main menu from a test), 8.2-8.3 (normal round, multiplayer), afflictions and sounds, movement of the test crew. Details: `playtest/WAVE4-RESULTS.md`. Windows workflow and playtest shortcuts: `AGENTS.md` at the root.
 
+**Balance rules (2026-12-04):** the shipyard builds the backbone (walls, machines, attached items, wiring), never the supplies (cabinet contents, loose tools, upgrades). `SharedSource/Shipyard/Rules/ShipyardRules.cs`: checks `ContentAdded`, `LooseItemAdded`, `UpgradeAdded` (errors), `StripAddedContents`, `RestoreSpawnFlags` (the editor clears `AlwaysContainedItemsSpawned`, which would respawn `SpawnWithIdOnce` contents). Pure, tested (112 tests), not wired into the game yet. Remaining rules and where each is enforced: `design/balance-rules.md` (T73, T74, T75), with open questions for the owner.
+
 ## Next steps
 
 1. **Wave 4 playtest**: finish the steps not run yet (see `playtest/WAVE4-RESULTS.md`).
@@ -47,7 +50,7 @@ Branch `two-worlds/main` on `origin` (Krisscut/Barotrauma). Waves 0 to 4 are don
    - T51: the server stores the plan in the campaign save and transfers it, with permissions;
    - T52: an in-game shipyard terminal that opens the editor on the plan (ManageCampaign to validate).
 3. **Wave 6**, several editors: command replication (server numbers and relays, clients apply in order, state hash and full resync). Ideas worth borrowing from upstream PR #16938 and Workshop mod 3761719468: entity locks, cursors, permissions, full-resync fallback.
-4. **Wave 7**: T73 (apply the plan to `OwnedSubmarines`, keep the old version, rollback with 100% refund) and T74 (cost panel, queue, catalogue limited to DLC research).
+4. **Wave 7**: T73 (apply the plan to `OwnedSubmarines`, keep the old version, rollback with 100% refund; contents come from the live submarine, `RestoreSpawnFlags`), T74 (cost panel, queue, catalogue limited to DLC research, rule issues, price ≥ sell and deconstruction value) and T75 (balance rules inside the editor during a session, editor-only property lock). See `design/balance-rules.md`.
 
 ## Open points (details in the reports)
 
