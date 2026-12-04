@@ -567,20 +567,20 @@ Barotrauma;Barotrauma.Inventory;slotIconTooltip;LocalizedString;;field;private;c
 Barotrauma;Barotrauma.Inventory;slotSpriteSmall;Sprite;;field;private;client;ui;;;
 Barotrauma;Barotrauma.Inventory;subInventorySlotsToDraw;List<SlotReference>;readonly;field;private;client;ui;;;
 Barotrauma;Barotrauma.InventoryHighlightAction;highlightColor;Color;readonly;field;private;client;content;;;
-Barotrauma;Barotrauma.Item;ItemList;List<Item>;readonly;field;public;both;world;T12;items add themselves in ctor, removed in Remove();todo
+Barotrauma;Barotrauma.Item;ItemList;List<Item>;readonly;field;public;both;world;T12;items add themselves in ctor, removed in Remove();moved
 Barotrauma;Barotrauma.Item;ShowItems;Boolean;;field;public;client;ui;;display toggle;
 Barotrauma;Barotrauma.Item;ShowWires;Boolean;;field;public;client;ui;;display toggle;
-Barotrauma;Barotrauma.Item;_chairItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
-Barotrauma;Barotrauma.Item;_cleanableItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
-Barotrauma;Barotrauma.Item;_containerItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
-Barotrauma;Barotrauma.Item;_dangerousItems;HashSet<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
-Barotrauma;Barotrauma.Item;_deconstructItems;HashSet<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
-Barotrauma;Barotrauma.Item;_planterItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
-Barotrauma;Barotrauma.Item;_repairableItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
-Barotrauma;Barotrauma.Item;_sonarVisibleItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
-Barotrauma;Barotrauma.Item;_turretTargetItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
+Barotrauma;Barotrauma.Item;_chairItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
+Barotrauma;Barotrauma.Item;_cleanableItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
+Barotrauma;Barotrauma.Item;_containerItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
+Barotrauma;Barotrauma.Item;_dangerousItems;HashSet<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
+Barotrauma;Barotrauma.Item;_deconstructItems;HashSet<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
+Barotrauma;Barotrauma.Item;_planterItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
+Barotrauma;Barotrauma.Item;_repairableItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
+Barotrauma;Barotrauma.Item;_sonarVisibleItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
+Barotrauma;Barotrauma.Item;_turretTargetItems;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
 Barotrauma;Barotrauma.Item;connectionPairs;ImmutableArray<ValueTuple<Identifier,Identifier>>;readonly;field;public;both;content;;lookup table;
-Barotrauma;Barotrauma.Item;itemsWithPendingConditionUpdates;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;todo
+Barotrauma;Barotrauma.Item;itemsWithPendingConditionUpdates;List<Item>;readonly;field;private;both;world;T12;item sub-list maintained by items themselves;moved
 Barotrauma;Barotrauma.ItemAssemblyPrefab;Prefabs;PrefabCollection<ItemAssemblyPrefab>;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.ItemExtensionPrefab;Prefabs;PrefabCollection<ItemExtensionPrefab>;readonly;field;public;both;content;;;
 Barotrauma;Barotrauma.ItemPrefab;Prefabs;PrefabCollection<ItemPrefab>;readonly;field;public;both;content;;;
