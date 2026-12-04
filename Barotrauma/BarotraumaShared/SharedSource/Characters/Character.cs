@@ -3162,7 +3162,7 @@ namespace Barotrauma
 
             bool hidden = item.IsHidden;
 #if CLIENT
-            if (Screen.Selected == GameMain.SubEditorScreen) { hidden = false; }
+            if (WorldContext.Current.IsBeingEdited) { hidden = false; } // MODIFIED (two worlds): world check
 #endif
             Controller controller = item.GetComponent<Controller>();
             if (controller != null && IsAnySelectedItem(item) && controller.IsAttachedUser(this))
@@ -3183,7 +3183,7 @@ namespace Barotrauma
             {
                 //locked wires are never interactable
                 if (wire.Locked) { return false; }
-                if (wire.HiddenInGame && Screen.Selected == GameMain.GameScreen) { return false; }
+                if (wire.HiddenInGame && WorldContext.Current.IsBeingPlayed) { return false; } // MODIFIED (two worlds): world check
 
                 //wires are interactable if the character has selected an item the wire is connected to,
                 //and it's disconnected from the other end
@@ -3297,7 +3297,7 @@ namespace Barotrauma
 
             //note that the distance to item should be set to 0 above if the character is within the item's bounding box
             bool closeEnoughToIgnoreVisibilityCheck = distanceToItem <= 0.1f;
-            if (!item.Prefab.InteractThroughWalls && Screen.Selected != GameMain.SubEditorScreen && !insideTrigger && !closeEnoughToIgnoreVisibilityCheck)
+            if (!item.Prefab.InteractThroughWalls && !WorldContext.Current.IsBeingEdited && !insideTrigger && !closeEnoughToIgnoreVisibilityCheck) // MODIFIED (two worlds): world check
             {
                 var body = Submarine.CheckVisibility(SimPosition, itemPosition, ignoreLevel: true);
                 bool itemCenterVisible = CanInteractWithItemThroughBody(body, item);
@@ -3514,7 +3514,7 @@ namespace Barotrauma
             //climb ladders automatically when pressing up/down inside their trigger area
             Ladder currentLadder = SelectedSecondaryItem?.GetComponent<Ladder>();
             if ((SelectedSecondaryItem == null || currentLadder != null) &&
-                !headInWater && Screen.Selected != GameMain.SubEditorScreen)
+                !headInWater && !WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
             {
                 bool climbInput = IsKeyDown(InputType.Up) || IsKeyDown(InputType.Down);
                 bool isControlled = Controlled == this;
@@ -5254,7 +5254,7 @@ namespace Barotrauma
         public void SetStun(float newStun, bool allowStunDecrease = false, bool isNetworkMessage = false)
         {
             if (GameMain.NetworkMember != null && GameMain.NetworkMember.IsClient && !isNetworkMessage) { return; }
-            if (Screen.Selected != GameMain.GameScreen) { return; }
+            if (!WorldContext.Current.IsBeingPlayed) { return; } // MODIFIED (two worlds): world check
             //don't allow stunning for less than one frame
             //fixes monsters/enemies that take some minuscule amount of stun from a weapon still being noticeable affected by the stun, 
             //because even a one-frame stun briefly disables the animations and makes the character stop
@@ -5658,7 +5658,7 @@ namespace Barotrauma
                 CauseOfDeath.Killer?.RecordKill(this);
             }
 
-            if (GameMain.GameSession != null && Screen.Selected == GameMain.GameScreen)
+            if (GameMain.GameSession != null && WorldContext.Current.IsBeingPlayed) // MODIFIED (two worlds): world check
             {
                 AchievementManager.OnCharacterKilled(this, CauseOfDeath);
             }
