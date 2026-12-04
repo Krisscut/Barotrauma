@@ -1,0 +1,3 @@
+docs/two-worlds/reports/T12.md
+Barotrauma/BarotraumaShared/SharedSource/Items/Item.cs
+Barotrauma/BarotraumaShared/SharedSource/Map/WorldContext/WorldContext.Items.cs

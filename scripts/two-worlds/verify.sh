@@ -80,7 +80,10 @@ fi
 
 # 3. Tests
 if [[ $RUN_TESTS -eq 1 ]]; then
-  step "tests" dotnet test "$ROOT/Barotrauma/BarotraumaTest/LinuxTest.csproj" -c Release /p:Platform=x64 -nologo
+  # TestLidgren needs the game content (Content/ContentPackages/Vanilla.xml), which comes from Steam
+  # and is not in the repository: it fails on the unmodified game too, so it is excluded.
+  step "tests" dotnet test "$ROOT/Barotrauma/BarotraumaTest/LinuxTest.csproj" -c Release /p:Platform=x64 -nologo \
+    --filter "FullyQualifiedName!~ClientServerTests.TestLidgren"
 fi
 
 echo

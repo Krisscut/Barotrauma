@@ -1,0 +1,5 @@
+docs/two-worlds/reports/T17.md
+Barotrauma/BarotraumaClient/ClientSource/Map/Lights/ConvexHull.cs
+Barotrauma/BarotraumaClient/ClientSource/Map/Lights/LightManager.cs
+Barotrauma/BarotraumaClient/ClientSource/Map/RoundSound.cs
+Barotrauma/BarotraumaClient/ClientSource/Map/WorldContext/WorldContext.Rendering.cs
