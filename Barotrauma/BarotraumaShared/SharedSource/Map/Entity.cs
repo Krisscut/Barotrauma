@@ -20,7 +20,8 @@ namespace Barotrauma
 
         public const ushort MaxEntityCount = ushort.MaxValue - 4; //ushort.MaxValue - 4 because the 4 values above are reserved values
 
-        private static readonly Dictionary<ushort, Entity> dictionary = new Dictionary<ushort, Entity>();
+        // MODIFIED (two worlds): moved to WorldContext.Entities
+        private static Dictionary<ushort, Entity> dictionary => WorldContext.Current.EntityDictionary;
         public static IReadOnlyCollection<Entity> GetEntities()
         {
             return dictionary.Values;
@@ -28,7 +29,12 @@ namespace Barotrauma
 
         public static int EntityCount => dictionary.Count;
 
-        public static EntitySpawner Spawner;
+        // MODIFIED (two worlds): moved to WorldContext.Entities
+        public static EntitySpawner Spawner
+        {
+            get => WorldContext.Current.EntitySpawner;
+            set => WorldContext.Current.EntitySpawner = value;
+        }
 
         protected AITarget aiTarget;
 
@@ -83,8 +89,14 @@ namespace Barotrauma
         public double SpawnTime => spawnTime;
         private readonly double spawnTime;
 
-        private static UInt64 creationCounter = 0;
-        private readonly static object creationCounterMutex = new object();
+        // MODIFIED (two worlds): moved to WorldContext.Entities
+        private static UInt64 creationCounter
+        {
+            get => WorldContext.Current.EntityCreationCounter;
+            set => WorldContext.Current.EntityCreationCounter = value;
+        }
+        // MODIFIED (two worlds): moved to WorldContext.Entities
+        private static object creationCounterMutex => WorldContext.Current.EntityCreationCounterMutex;
         
         public readonly string CreationStackTrace;
         public readonly UInt64 CreationIndex;
