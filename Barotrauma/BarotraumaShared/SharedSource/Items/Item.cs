@@ -33,62 +33,72 @@ namespace Barotrauma
         /// A list of every item that exists somewhere in the world. Note that there can be a huge number of items in the list, 
         /// and you probably shouldn't be enumerating it to find some that match some specific criteria (unless that's done very, very sparsely or during initialization).
         /// </summary>
-        public static readonly List<Item> ItemList = new List<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        public static List<Item> ItemList => WorldContext.Current.Items;
 
-        private static readonly HashSet<Item> _dangerousItems = new HashSet<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static HashSet<Item> _dangerousItems => WorldContext.Current.DangerousItemsSet;
 
         public static IReadOnlyCollection<Item> DangerousItems => _dangerousItems;
 
-        private static readonly List<Item> _repairableItems = new List<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static List<Item> _repairableItems => WorldContext.Current.RepairableItemsList;
 
         /// <summary>
         /// Items that have one more more Repairable component
         /// </summary>
         public static IReadOnlyCollection<Item> RepairableItems => _repairableItems;
 
-        private static readonly List<Item> _cleanableItems = new List<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static List<Item> _cleanableItems => WorldContext.Current.CleanableItemsList;
 
         /// <summary>
         /// Items that may potentially need to be cleaned up (pickable, not attached to a wall, and not inside a valid container)
         /// </summary>
         public static IReadOnlyCollection<Item> CleanableItems => _cleanableItems;
         
-        private static readonly List<Item> _planterItems = new List<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static List<Item> _planterItems => WorldContext.Current.PlanterItemsList;
 
         /// <summary>
         /// All items that are planters, cached for performance
         /// </summary>
         public static IReadOnlyCollection<Item> PlanterItems => _planterItems;
 
-        private static readonly HashSet<Item> _deconstructItems = new HashSet<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static HashSet<Item> _deconstructItems => WorldContext.Current.DeconstructItemsSet;
 
         /// <summary>
         /// Items that have been marked for deconstruction
         /// </summary>
         public static HashSet<Item> DeconstructItems => _deconstructItems;
 
-        private static readonly List<Item> _sonarVisibleItems = new List<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static List<Item> _sonarVisibleItems => WorldContext.Current.SonarVisibleItemsList;
 
         /// <summary>
         /// Items whose <see cref="ItemPrefab.SonarSize"/> is larger than 0
         /// </summary>
         public static IReadOnlyCollection<Item> SonarVisibleItems => _sonarVisibleItems;
 
-        private static readonly List<Item> _turretTargetItems = new List<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static List<Item> _turretTargetItems => WorldContext.Current.TurretTargetItemsList;
 
         /// <summary>
         /// Items whose <see cref="ItemPrefab.IsAITurretTarget"/> is true.
         /// </summary>
         public static IReadOnlyCollection<Item> TurretTargetItems => _turretTargetItems;
 
-        private static readonly List<Item> _chairItems = new List<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static List<Item> _chairItems => WorldContext.Current.ChairItemsList;
 
         /// <summary>
         /// Items that have the tag <see cref="Tags.ChairItem"/>. Which is an oddly specific thing, but useful as an optimization for NPC AI.
         /// </summary>
         public static IReadOnlyCollection<Item> ChairItems => _chairItems;
 
-        private static readonly List<Item> _containerItems = new List<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static List<Item> _containerItems => WorldContext.Current.ContainerItemsList;
 
         /// <summary>
         /// Items that have one or more ItemContainer components. Indexable for use with <see cref="Character.FindItem"/>.
@@ -206,7 +216,8 @@ namespace Barotrauma
 
         private bool transformDirty = true;
 
-        private static readonly List<Item> itemsWithPendingConditionUpdates = new List<Item>();
+        // MODIFIED (two worlds): moved to WorldContext.Items
+        private static List<Item> itemsWithPendingConditionUpdates => WorldContext.Current.ItemsWithPendingConditionUpdates;
 
         private float lastSentCondition;
         private float sendConditionUpdateTimer;
