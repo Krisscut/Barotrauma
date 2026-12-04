@@ -389,7 +389,7 @@ namespace Barotrauma.Items.Components
             if (connections[0] != null && connections[0].Item.Submarine != null) { sub = connections[0].Item.Submarine; }
             if (connections[1] != null && connections[1].Item.Submarine != null) { sub = connections[1].Item.Submarine; }
 
-            if (Screen.Selected != GameMain.SubEditorScreen)
+            if (!WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
             {
                 if (user != null) { NoAutoLock = true; }
 
@@ -804,7 +804,7 @@ namespace Barotrauma.Items.Components
 #if CLIENT
             if (!relativeToSub)
             {
-                if (Screen.Selected != GameMain.SubEditorScreen || (item.Submarine?.Loading ?? false)) { return; }
+                if (!WorldContext.Current.IsBeingEdited || (item.Submarine?.Loading ?? false)) { return; } // MODIFIED (two worlds): world check
             }
 #else
             if (!relativeToSub) { return; }

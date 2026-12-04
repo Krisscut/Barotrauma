@@ -1120,7 +1120,7 @@ namespace Barotrauma
             CurrentHull = Hull.FindHull(WorldPosition, CurrentHull);
 #if CLIENT
             //we may not be able to find the hull with the optimized method in the sub editor if new hulls have been added, use the unoptimized method
-            if (Screen.Selected == GameMain.SubEditorScreen)
+            if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
             {
                 CurrentHull ??= Hull.FindHullUnoptimized(WorldPosition);
             }

@@ -518,7 +518,7 @@ namespace Barotrauma
                 if (!Prefab.AllowRotatingInEditor) { return; }
                 RotationRad = MathUtils.WrapAnglePi(MathHelper.ToRadians(value));
 #if CLIENT
-                if (Screen.Selected == GameMain.SubEditorScreen)
+                if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
                 {
                     SetContainedItemPositions();
                     foreach (var light in GetComponents<LightComponent>())
@@ -2588,7 +2588,7 @@ namespace Barotrauma
                         ic.StopSounds(ActionType.OnActive);
                     }
                 }
-                if (Screen.Selected == GameMain.SubEditorScreen) { return; }
+                if (WorldContext.Current.IsBeingEdited) { return; } // MODIFIED (two worlds): world check
 #endif
                 // Have to set the previous condition here or OnBroken status effects that reduce the condition will keep triggering the status effects, resulting in a stack overflow.
                 SetPreviousCondition();

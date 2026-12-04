@@ -1245,7 +1245,7 @@ namespace Barotrauma.Items.Components
             // Nothing is spawned in the sub editor, so we shouldn't flag the contents as spawned either.
             // If SpawnWithIdOnce is set, the flag gets saved into the sub file, so it would be exhausted already in
             // the sub editor and leave the container permanently empty in-game.
-            if (Screen.Selected == GameMain.SubEditorScreen) { return; }
+            if (WorldContext.Current.IsBeingEdited) { return; } // MODIFIED (two worlds): world check
 #endif
 
             if (SpawnWithId.Length > 0 && (item.Condition > 0.0f || SpawnWithIdWhenBroken))
@@ -1336,7 +1336,7 @@ namespace Barotrauma.Items.Components
                 AlwaysContainedItemsSpawned = componentElement.GetAttributeBool(nameof(AlwaysContainedItemsSpawned), false);
 #if CLIENT
                 // Nothing can have actually spawned in the sub editor
-                if (Screen.Selected == GameMain.SubEditorScreen) { AlwaysContainedItemsSpawned = false; }
+                if (WorldContext.Current.IsBeingEdited) { AlwaysContainedItemsSpawned = false; } // MODIFIED (two worlds): world check
 #endif
             }
         }

@@ -519,7 +519,7 @@ namespace Barotrauma.Items.Components
         {
             bool returnEmpty = false;
 #if CLIENT
-            returnEmpty = Screen.Selected == GameMain.SubEditorScreen;
+            returnEmpty = WorldContext.Current.IsBeingEdited; // MODIFIED (two worlds): world check
 #endif
             RelatedItem ri = RelatedItem.Load(element, returnEmpty, item.Name);
             if (ri != null)
@@ -1003,7 +1003,7 @@ namespace Barotrauma.Items.Components
                 bool shouldBreak = false;
                 bool inEditor = false;
 #if CLIENT
-                inEditor = Screen.Selected == GameMain.SubEditorScreen;
+                inEditor = WorldContext.Current.IsBeingEdited; // MODIFIED (two worlds): world check
 #endif
                 if (relatedItem.IgnoreInEditor && inEditor)
                 {
@@ -1265,7 +1265,7 @@ namespace Barotrauma.Items.Components
 
             bool returnEmptyRequirements = false;
 #if CLIENT
-            returnEmptyRequirements = Screen.Selected == GameMain.SubEditorScreen;
+            returnEmptyRequirements = WorldContext.Current.IsBeingEdited; // MODIFIED (two worlds): world check
 #endif
             foreach (var subElement in element.Elements())
             {

@@ -213,7 +213,7 @@ namespace Barotrauma.Items.Components
             activePicker = picker;
             picker.PickingItem = item;
             pickTimer = 0.0f;
-            while (pickTimer < requiredTime && Screen.Selected != GameMain.SubEditorScreen)
+            while (pickTimer < requiredTime && !WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
             {
                 if (!CoroutineManager.Paused)
                 {

@@ -2043,7 +2043,7 @@ namespace Barotrauma
                 //halve the brightness of the lights to make them look (almost) right on the new lighting formula
                 if (showErrorMessages &&
                     !string.IsNullOrEmpty(Info.FilePath) &&
-                    Screen.Selected != GameMain.SubEditorScreen &&
+                    !WorldContext.Current.IsBeingEdited && // MODIFIED (two worlds): world check
                     (Info.GameVersion == null || Info.GameVersion < new Version("0.8.9.0")))
                 {
                     DebugConsole.ThrowError("The submarine \"" + Info.Name + "\" was made using an older version of the Barotrauma that used a different formula to calculate the lighting. "
@@ -2244,7 +2244,7 @@ namespace Barotrauma
                 }
 
 #if CLIENT
-                if (e is Item item && Screen.Selected == GameMain.SubEditorScreen &&
+                if (e is Item item && WorldContext.Current.IsBeingEdited && // MODIFIED (two worlds): world check
                     item.FindParentInventory(inv => inv is CharacterInventory) == null)
                 {
                     e.Submarine = this;

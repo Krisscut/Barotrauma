@@ -191,7 +191,7 @@ namespace Barotrauma
             Vector2 pos = element.GetAttributeVector2("pos", Vector2.Zero);
             LinkedSubmarine linkedSub;
             idRemap.AssignMaxId(out ushort id);
-            if (Screen.Selected == GameMain.SubEditorScreen)
+            if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
             {
                 linkedSub = CreateDummy(submarine, element, pos, id);
                 linkedSub.saveElement = new XElement(element);
@@ -240,7 +240,7 @@ namespace Barotrauma
 
         public void LinkDummyToMainSubmarine()
         {
-            if (Screen.Selected != GameMain.SubEditorScreen) { return; }            
+            if (!WorldContext.Current.IsBeingEdited) { return; } // MODIFIED (two worlds): world check
             for (int i = 0; i < linkedToID.Count; i++)
             {
                 if (FindEntityByID(linkedToID[i]) is MapEntity linked)

@@ -290,7 +290,7 @@ namespace Barotrauma.Items.Components
         {
             if (character == null) { return false; }
             //no electrocution in sub editor
-            if (Screen.Selected == GameMain.SubEditorScreen) { return true; }
+            if (WorldContext.Current.IsBeingEdited) { return true; } // MODIFIED (two worlds): world check
 
             var reactor = item.GetComponent<Reactor>();
             if (reactor != null)

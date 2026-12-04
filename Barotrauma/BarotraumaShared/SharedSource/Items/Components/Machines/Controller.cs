@@ -727,7 +727,7 @@ namespace Barotrauma.Items.Components
         {
             if (IsOutOfPower()) { return false; }
 #if CLIENT
-            if (Screen.Selected == GameMain.SubEditorScreen) { return false; }
+            if (WorldContext.Current.IsBeingEdited) { return false; } // MODIFIED (two worlds): world check
 #endif
             if (IsToggle)
             {
@@ -1058,7 +1058,7 @@ namespace Barotrauma.Items.Components
 
         private XElement SaveLimbPositions(XElement element)
         {
-            if (Screen.Selected == GameMain.SubEditorScreen)
+            if (WorldContext.Current.IsBeingEdited) // MODIFIED (two worlds): world check
             {
                 if (item.FlippedX)
                 {

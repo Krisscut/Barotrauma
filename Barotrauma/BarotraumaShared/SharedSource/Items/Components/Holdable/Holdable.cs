@@ -525,7 +525,7 @@ namespace Barotrauma.Items.Components
                     }
                     else //the submarine is not being loaded, which means we're either in the sub editor or the item has been spawned mid-round
                     {
-                        if (Screen.Selected == GameMain.SubEditorScreen && AttachedByDefault)
+                        if (WorldContext.Current.IsBeingEdited && AttachedByDefault) // MODIFIED (two worlds): world check
                         {
                             //in the sub editor, attach
                             AttachToWall();
@@ -809,7 +809,7 @@ namespace Barotrauma.Items.Components
             if (!attachable || !Reattachable) { return false; }
 
             //can be attached anywhere in sub editor
-            if (Screen.Selected == GameMain.SubEditorScreen) { return true; }
+            if (WorldContext.Current.IsBeingEdited) { return true; } // MODIFIED (two worlds): world check
 
             if (AttachesToFloor && item.CurrentHull == null) { return false; }
 
@@ -997,7 +997,7 @@ namespace Barotrauma.Items.Components
             if (!attachable || !attached) { return true; }
 
             //allow deattaching everywhere in sub editor
-            if (Screen.Selected == GameMain.SubEditorScreen) { return true; }
+            if (WorldContext.Current.IsBeingEdited) { return true; } // MODIFIED (two worlds): world check
 
             if (item.GetComponent<LevelResource>() != null) { return true; }
 

@@ -168,7 +168,7 @@ namespace Barotrauma.Items.Components
         {
             bool isSubEditor = false;
 #if CLIENT
-            isSubEditor = Screen.Selected == GameMain.SubEditorScreen || GameMain.GameSession?.GameMode is TestGameMode;
+            isSubEditor = WorldContext.Current.IsBeingEdited || GameMain.GameSession?.GameMode is TestGameMode; // MODIFIED (two worlds): world check
 #endif
 
             base.OnItemLoaded();
