@@ -337,7 +337,11 @@ namespace Barotrauma
                         //clone
                         if (PlayerInput.IsCtrlDown())
                         {
-                            HashSet<MapEntity> clones = Clone(SelectedList.ToList()).Where(c => c != null).ToHashSet();
+                            // MODIFIED (two worlds): shipyard balance rules (T75), copies lose their contents and upgrades during a session
+                            List<MapEntity> originalsToClone = SelectedList.ToList();
+                            List<MapEntity> clonedList = Clone(originalsToClone);
+                            ShipyardEditorRules.OnCloned(originalsToClone, clonedList);
+                            HashSet<MapEntity> clones = clonedList.Where(c => c != null && !c.Removed).ToHashSet();
                             
                             if (clones.Count == 1)
                             {
@@ -359,7 +363,8 @@ namespace Barotrauma
                             {
                                 e.Move(moveAmount);
 
-                                if (isShiftDown && e is Item item && targetContainer != null)
+                                if (isShiftDown && e is Item item && targetContainer != null
+                                    && !ShipyardEditorRules.RefuseMoveIntoContainer(new[] { item }, targetContainer.OwnInventory)) // MODIFIED (two worlds): shipyard balance rules (T75)
                                 {
                                     if (targetContainer.OwnInventory.TryPutItem(item, Character.Controlled))
                                     {
@@ -1071,7 +1076,8 @@ namespace Barotrauma
             if (CopiedList.Count == 0) { return; }
 
             List<MapEntity> prevEntities = new List<MapEntity>(MapEntityList);
-            Clone(CopiedList);
+            // MODIFIED (two worlds): shipyard balance rules (T75), pasted copies lose their contents and upgrades during a session
+            ShipyardEditorRules.OnCloned(CopiedList, Clone(CopiedList));
 
             var clones = MapEntityList.Except(prevEntities).ToList();
             var nonWireClones = clones.Where(c => !(c is Item item) || item.GetComponent<Wire>() == null);
@@ -1106,6 +1112,7 @@ namespace Barotrauma
             List<MapEntity> prevEntities = new List<MapEntity>(MapEntityList);
 
             CopiedList = Clone(entities);
+            ShipyardEditorRules.OnCloned(entities, CopiedList); // MODIFIED (two worlds): shipyard balance rules (T75), copies lose their contents and upgrades during a session
 
             //find all new entities created during cloning
             var newEntities = MapEntityList.Except(prevEntities).ToList();
