@@ -42,7 +42,13 @@ namespace Barotrauma.Shipyard
         /// <summary>An entity has an upgrade level higher than in the current design: upgrades are bought from the upgrade store.</summary>
         UpgradeAdded,
         /// <summary>The shipyard cannot build an entity: it has no recipe, no deconstruction output, no material cost (ShipyardBill).</summary>
-        Unbuildable
+        Unbuildable,
+        /// <summary>A new attached item is a resource (ore, mineral, plant), a catalogue item or an item the crew carries: it is gathered, made or bought by the crew.</summary>
+        ResourceAdded,
+        /// <summary>A saved property that a crew cannot change in game (e.g. a reactor's max power output) was changed, or differs from the prefab on a new item.</summary>
+        LockedPropertyChanged,
+        /// <summary>An item has a new or different pending swap: item swaps are bought from the upgrade store.</summary>
+        ItemSwapChanged
     }
 
     /// <summary>One problem found by <see cref="ShipyardValidator"/>.</summary>
