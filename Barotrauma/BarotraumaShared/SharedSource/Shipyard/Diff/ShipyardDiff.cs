@@ -24,7 +24,7 @@ namespace Barotrauma.Shipyard
 
     /// <summary>One entity that differs between two designs.</summary>
     /// <param name="Kind">The kind of change.</param>
-    /// <param name="Id">The entity ID (the same in both designs for Modified and Replaced).</param>
+    /// <param name="Id">The entity ID in the new design (in the old one for Removed). Matched entities may have another ID in the old design (see <see cref="ShipyardEntityMatch"/>).</param>
     /// <param name="ElementName">Element name of the entity in the new design (in the old one for Removed).</param>
     /// <param name="Identifier">Prefab identifier of the entity in the new design (in the old one for Removed); empty when the element has none (hulls, gaps, waypoints).</param>
     /// <param name="Before">The element in the old design; null for Added.</param>
@@ -117,7 +117,10 @@ namespace Barotrauma.Shipyard
         public bool IsEmpty => Changes.Count == 0;
 
         /// <summary>
-        /// Computes the changes. Entities are the child elements of the roots, matched by their ID attribute.
+        /// Computes the changes. Entities are the child elements of the roots, paired by <see cref="ShipyardEntityMatch"/> (position
+        /// and identifier first, then ID), so that designs loaded in different sessions, whose IDs differ, compare correctly.
+        /// Paired entities are compared without their own ID, with their ID references translated to the old design's IDs.
+        /// A change carries the new design's ID, a removal the old design's ID.
         /// </summary>
         /// <exception cref="ArgumentException">An entity has a missing/invalid ID, or an ID is used twice in the same design.</exception>
         /// <exception cref="InvalidOperationException">The price provider returned a negative price.</exception>
@@ -129,30 +132,32 @@ namespace Barotrauma.Shipyard
 
             var oldEntities = IndexById(before, nameof(before));
             var newEntities = IndexById(after, nameof(after));
+            var match = ShipyardEntityMatch.Compute(before, after);
 
             var changes = new List<ShipyardChange>();
-            foreach (ushort id in oldEntities.Keys.Union(newEntities.Keys).OrderBy(i => i))
+            foreach (var (id, newEl) in newEntities)
             {
-                oldEntities.TryGetValue(id, out var oldEl);
-                newEntities.TryGetValue(id, out var newEl);
-                if (newEl == null)
-                {
-                    changes.Add(new ShipyardChange(ShipyardChangeKind.Removed, id, oldEl!.Name.LocalName, IdentifierOf(oldEl), oldEl, null, 0));
-                }
-                else if (oldEl == null)
+                if (!match.TryGetOldId(id, out ushort oldId))
                 {
                     changes.Add(Priced(ShipyardChangeKind.Added, id, null, newEl, prices.GetBuildPrice(newEl)));
+                    continue;
                 }
-                else if (oldEl.Name != newEl.Name || IdentifierOf(oldEl) != IdentifierOf(newEl))
+                var oldEl = oldEntities[oldId];
+                if (oldEl.Name != newEl.Name || IdentifierOf(oldEl) != IdentifierOf(newEl))
                 {
                     changes.Add(Priced(ShipyardChangeKind.Replaced, id, oldEl, newEl, prices.GetBuildPrice(newEl)));
                 }
-                else if (Canonical(oldEl) != Canonical(newEl))
+                else if (Canonical(oldEl, null) != Canonical(newEl, match))
                 {
                     changes.Add(Priced(ShipyardChangeKind.Modified, id, oldEl, newEl, prices.GetModificationPrice(oldEl, newEl)));
                 }
             }
-            return new ShipyardDiff(changes);
+            foreach (var (oldId, oldEl) in oldEntities)
+            {
+                if (match.TryGetNewId(oldId, out _)) { continue; }
+                changes.Add(new ShipyardChange(ShipyardChangeKind.Removed, oldId, oldEl.Name.LocalName, IdentifierOf(oldEl), oldEl, null, 0));
+            }
+            return new ShipyardDiff(changes.OrderBy(c => c.Id).ThenBy(c => c.Kind).ToList());
         }
 
         private static ShipyardChange Priced(ShipyardChangeKind kind, ushort id, XElement? oldEl, XElement newEl, int price)
@@ -184,26 +189,32 @@ namespace Barotrauma.Shipyard
             return result;
         }
 
-        /// <summary>Order- and whitespace-independent (for attributes) text form of an element, without ignored attributes.</summary>
-        private static string Canonical(XElement element)
+        /// <summary>
+        /// Order- and whitespace-independent (for attributes) text form of an entity, without ignored attributes and without its own ID.
+        /// With <paramref name="match"/> (the new design's side), ID references are written as the old design's IDs.
+        /// </summary>
+        private static string Canonical(XElement element, ShipyardEntityMatch? match)
         {
             var sb = new StringBuilder();
-            Append(sb, element);
+            Append(sb, element, match, isEntity: true);
             return sb.ToString();
         }
 
-        private static void Append(StringBuilder sb, XElement e)
+        private static void Append(StringBuilder sb, XElement e, ShipyardEntityMatch? match, bool isEntity)
         {
             string name = e.Name.LocalName;
             sb.Append('<').Append(name);
             foreach (var attr in e.Attributes()
                 .Where(a => !a.IsNamespaceDeclaration && !IgnoredAttributes.IsIgnored(name, a.Name.LocalName))
+                .Where(a => !(isEntity && a.Name.LocalName == "ID"))
                 .OrderBy(a => a.Name.LocalName.ToLowerInvariant(), StringComparer.Ordinal))
             {
-                sb.Append(' ').Append(attr.Name.LocalName.ToLowerInvariant()).Append("=\"").Append(attr.Value.Replace("\"", "&quot;")).Append('"');
+                string value = attr.Value;
+                if (match != null && ShipyardEntityMatch.IsIdReference(name, attr.Name.LocalName)) { value = match.TranslateReferences(value); }
+                sb.Append(' ').Append(attr.Name.LocalName.ToLowerInvariant()).Append("=\"").Append(value.Replace("\"", "&quot;")).Append('"');
             }
             sb.Append('>');
-            foreach (var child in e.Elements()) { Append(sb, child); }
+            foreach (var child in e.Elements()) { Append(sb, child, match, isEntity: false); }
             sb.Append("</").Append(name).Append('>');
         }
     }

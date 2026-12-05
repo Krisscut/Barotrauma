@@ -36,6 +36,12 @@ The shipyard compares designs by entity ID (`ShipyardDiff`). Inside one session 
 
 The draft itself is right (the restored design is the edited one). What is wrong is everything that compares it with the opened design: the cost panel, the rule check, and later the plan's diff and apply. The same problem was noted by T75 (round IDs against editor IDs) and is the "entity-ID mapping" follow-up of T71/T73. A fix: match entities between two designs by identifier and position (and container) before falling back to IDs, in `ShipyardDiff`, so every consumer gets it.
 
+### Fix (same day): entities matched by content and position
+
+`ShipyardEntityMatch` (`SharedSource/Shipyard/Diff/`) pairs the entities of two designs. Designs of the same session (90% of the shared IDs are the same kind at the same position, or fewer than 20 shared IDs) keep the old ID matching. Otherwise: same content (without IDs, references through already paired entities), propagation through ID references (a paired component pairs the wires it links to, a paired container its contents), same identifier and position, same ID and kind, same position (replaced). `ShipyardDiff` compares paired entities without their own ID and with ID references translated (`linked`, `<link w>`, `disconnectedwires`, `linkedtoN`, `ladders`, `gap`, `contained`, `originallinkedto`); the rule checks and the draft restore use the same matching, so the cost panel and the issue list are right after a restore.
+
+Tests: the Power, Pipe, PathFinding and 10,000-light fixtures with every ID renumbered and the entities reordered give no change; one removed wall, one rewired wire and one new wrench give exactly that change or issue. The 10,000-entity design takes about 2 s; a real submarine (about 700 entities) well under that. Not replayed in game yet: another session's game was running.
+
 ## Smaller findings
 
 - With the round's opening NPC conversation on screen, typing in the console after `shipyard close` did not reach the console (even after clicking its input box). Not investigated; autorun was used instead.

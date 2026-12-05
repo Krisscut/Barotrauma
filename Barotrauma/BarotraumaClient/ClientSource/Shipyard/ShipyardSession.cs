@@ -386,8 +386,9 @@ namespace Barotrauma
 
         /// <summary>
         /// Replaces the design in the editor with a restored draft (<see cref="ShipyardDrafts.OfferRestore"/>). The design the session
-        /// opened on stays the reference (<see cref="InitialEditorDesign"/>, costs and rules); the items of the restored design that
-        /// match an item of that design (same ID and identifier) count as existing ones.
+        /// opened on stays the reference (<see cref="InitialEditorDesign"/>, costs and rules). The draft was saved in another session,
+        /// so its IDs differ: the items of the restored design matched to an item of that design (<see cref="Shipyard.ShipyardEntityMatch"/>,
+        /// same identifier) count as existing ones.
         /// </summary>
         public void RestoreDraft(XElement draftDesign)
         {
@@ -395,15 +396,25 @@ namespace Barotrauma
             {
                 string? filePath = Submarine.MainSub?.Info?.FilePath;
                 GameMain.SubEditorScreen.LoadSub(new SubmarineInfo(filePath ?? string.Empty, element: new XElement(draftDesign)));
-                var openedItems = new HashSet<(int, string)>();
-                foreach (var element in InitialEditorDesign?.Elements("Item") ?? Array.Empty<XElement>())
+                initialEditorItems = new HashSet<Item>();
+                if (InitialEditorDesign != null && Submarine.MainSub != null)
                 {
-                    if (int.TryParse(element.Attribute("ID")?.Value, out int id))
+                    try
                     {
-                        openedItems.Add((id, (element.Attribute("identifier")?.Value ?? string.Empty).ToLowerInvariant()));
+                        var restored = new SubmarineInfo(Submarine.MainSub).SubmarineElement;
+                        var match = Shipyard.ShipyardEntityMatch.Compute(InitialEditorDesign, restored);
+                        var opened = InitialEditorDesign.Elements("Item")
+                            .Where(e => ushort.TryParse(e.Attribute("ID")?.Value, out _))
+                            .ToDictionary(e => ushort.Parse(e.Attribute("ID")!.Value), e => (e.Attribute("identifier")?.Value ?? string.Empty).ToLowerInvariant());
+                        initialEditorItems = new HashSet<Item>(Item.ItemList.Where(item =>
+                            match.TryGetOldId(item.ID, out ushort oldId) && opened.TryGetValue(oldId, out string? identifier) &&
+                            identifier == item.Prefab.Identifier.Value.ToLowerInvariant()));
+                    }
+                    catch (Exception e)
+                    {
+                        DebugConsole.ThrowError("Shipyard: could not match the restored design with the opened one.", e);
                     }
                 }
-                initialEditorItems = new HashSet<Item>(Item.ItemList.Where(item => openedItems.Contains((item.ID, item.Prefab.Identifier.Value.ToLowerInvariant()))));
             }
             DraftWritten = true;
             DebugConsole.NewMessage($"Shipyard: restored the draft of \"{SubmarineName}\".");

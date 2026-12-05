@@ -40,8 +40,9 @@ namespace Barotrauma.Shipyard
         }
 
         /// <summary>
-        /// Runs all the balance checks on <paramref name="newDesign"/>. An entity "exists" when <paramref name="currentDesign"/>
-        /// has an entity with the same ID and the same element name and identifier; with no current design, every entity is new.
+        /// Runs all the balance checks on <paramref name="newDesign"/>. An entity "exists" when it is matched to an entity of
+        /// <paramref name="currentDesign"/> with the same element name and identifier (<see cref="ShipyardEntityMatch"/>: by position
+        /// and identifier, then by ID); with no current design, every entity is new.
         /// Result is ordered by code, then first entity ID, then detail.
         /// The checks that need prefab data (<see cref="CheckResources"/>, <see cref="CheckLockedProperties"/>) run only when
         /// <paramref name="prefabs"/> is given; the game passes <see cref="PrefabRulesPolicy"/>.
@@ -73,7 +74,7 @@ namespace Barotrauma.Shipyard
         /// </summary>
         public static IEnumerable<ShipyardIssue> CheckAddedContents(XElement newDesign, XElement? currentDesign)
         {
-            var existing = ExistingEntities(currentDesign);
+            var existing = ExistingEntities(newDesign, currentDesign);
             var items = ItemsById(newDesign);
             foreach (var (containerId, containedId) in ContainedLinks(newDesign).OrderBy(l => l.Contained))
             {
@@ -90,7 +91,7 @@ namespace Barotrauma.Shipyard
         /// </summary>
         public static IEnumerable<ShipyardIssue> CheckAddedLooseItems(XElement newDesign, XElement? currentDesign)
         {
-            var existing = ExistingEntities(currentDesign);
+            var existing = ExistingEntities(newDesign, currentDesign);
             var contained = new HashSet<ushort>(ContainedLinks(newDesign).Select(l => l.Contained));
             foreach (var item in newDesign.Elements().Where(e => e.Name.LocalName == "Item"))
             {
@@ -114,7 +115,7 @@ namespace Barotrauma.Shipyard
         /// </summary>
         public static IEnumerable<ShipyardIssue> CheckUpgrades(XElement newDesign, XElement? currentDesign)
         {
-            var existing = ExistingEntities(currentDesign);
+            var existing = ExistingEntities(newDesign, currentDesign);
             foreach (var entity in newDesign.Elements())
             {
                 if (!TryGetId(entity, out ushort id)) { continue; }
@@ -141,7 +142,7 @@ namespace Barotrauma.Shipyard
         /// </summary>
         public static IEnumerable<ShipyardIssue> CheckItemSwaps(XElement newDesign, XElement? currentDesign)
         {
-            var existing = ExistingEntities(currentDesign);
+            var existing = ExistingEntities(newDesign, currentDesign);
             foreach (var item in newDesign.Elements().Where(e => e.Name.LocalName == "Item"))
             {
                 if (!TryGetId(item, out ushort id)) { continue; }
@@ -165,7 +166,7 @@ namespace Barotrauma.Shipyard
         public static IEnumerable<ShipyardIssue> CheckResources(XElement newDesign, XElement? currentDesign, IShipyardPrefabPolicy prefabs)
         {
             if (prefabs == null) { throw new ArgumentNullException(nameof(prefabs)); }
-            var existing = ExistingEntities(currentDesign);
+            var existing = ExistingEntities(newDesign, currentDesign);
             var contained = new HashSet<ushort>(ContainedLinks(newDesign).Select(l => l.Contained));
             foreach (var item in newDesign.Elements().Where(e => e.Name.LocalName == "Item"))
             {
@@ -189,7 +190,7 @@ namespace Barotrauma.Shipyard
         public static IEnumerable<ShipyardIssue> CheckLockedProperties(XElement newDesign, XElement? currentDesign, IShipyardPrefabPolicy prefabs)
         {
             if (prefabs == null) { throw new ArgumentNullException(nameof(prefabs)); }
-            var existing = ExistingEntities(currentDesign);
+            var existing = ExistingEntities(newDesign, currentDesign);
             foreach (var item in newDesign.Elements().Where(e => e.Name.LocalName == "Item"))
             {
                 if (!TryGetId(item, out ushort id)) { continue; }
@@ -323,7 +324,7 @@ namespace Barotrauma.Shipyard
         public static XElement StripAddedContents(XElement newDesign, XElement? currentDesign)
         {
             var result = new XElement(newDesign);
-            var existing = ExistingEntities(currentDesign);
+            var existing = ExistingEntities(newDesign, currentDesign);
             var items = ItemsById(result);
             var toRemove = new HashSet<ushort>();
             // new contents, then the new items inside them; an existing item inside a removed toolbox stays in the design
@@ -363,7 +364,7 @@ namespace Barotrauma.Shipyard
         {
             const string Flag = "AlwaysContainedItemsSpawned";
             var result = new XElement(newDesign);
-            var existing = ExistingEntities(currentDesign);
+            var existing = ExistingEntities(newDesign, currentDesign);
             foreach (var item in result.Elements().Where(e => e.Name.LocalName == "Item"))
             {
                 if (!TryGetId(item, out ushort id) || !existing.TryGetValue(id, out var before) || !SameEntity(before, item)) { continue; }
@@ -411,13 +412,23 @@ namespace Barotrauma.Shipyard
             return result;
         }
 
-        private static Dictionary<ushort, XElement> ExistingEntities(XElement? currentDesign)
+        /// <summary>
+        /// The entities of <paramref name="currentDesign"/> by the ID of their match in <paramref name="newDesign"/>
+        /// (<see cref="ShipyardEntityMatch"/>: by position and identifier, then ID), so that designs loaded in different sessions,
+        /// whose IDs differ, are checked correctly. Unmatched entities of the current design are left out.
+        /// </summary>
+        private static Dictionary<ushort, XElement> ExistingEntities(XElement newDesign, XElement? currentDesign)
         {
             var result = new Dictionary<ushort, XElement>();
             if (currentDesign == null) { return result; }
+            var oldById = new Dictionary<ushort, XElement>();
             foreach (var e in currentDesign.Elements())
             {
-                if (TryGetId(e, out ushort id)) { result.TryAdd(id, e); }
+                if (TryGetId(e, out ushort id)) { oldById.TryAdd(id, e); }
+            }
+            foreach (var (newId, oldId) in ShipyardEntityMatch.Compute(currentDesign, newDesign).NewToOld)
+            {
+                if (oldById.TryGetValue(oldId, out var e)) { result[newId] = e; }
             }
             return result;
         }
