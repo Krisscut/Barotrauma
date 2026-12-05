@@ -19,7 +19,7 @@ namespace Barotrauma.Items.Components
 
             selectionUI.RefreshSubmarineDisplay(true, setTransferOptionToTrue: true);
             GuiFrame = selectionUI.GuiFrame;
-            ShipyardTerminal.AddButton(GuiFrame, item); // MODIFIED (two worlds): "Shipyard" button that opens the in-round editor (T52)
+            ShipyardTerminal.UpdateButton(GuiFrame, item); // MODIFIED (two worlds): "Shipyard" button that opens the in-round editor (T52)
             IsActive = true;
             return base.Select(character);
         }
