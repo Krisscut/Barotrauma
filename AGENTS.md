@@ -5,7 +5,7 @@
 Branch `two-worlds/main` of Krisscut/Barotrauma: edit the campaign submarine with the real submarine editor during a live round. Start by reading:
 - `docs/two-worlds/HANDOFF.md`: goal, status, next steps and **rules** (no behaviour change without a shipyard session, `// MODIFIED (two worlds): ...` markers, static inventory, no DLC/Steam/DRM changes, never push to `upstream`, Krisscut identity);
 - `docs/two-worlds/conventions.md`;
-- the latest playtest reports, `docs/two-worlds/playtest/T75-T50-RESULTS.md` and `docs/two-worlds/playtest/WAVE4-RESULTS.md`.
+- the latest playtest reports, `docs/two-worlds/playtest/WAVE5-MERGE-RESULTS.md`, `docs/two-worlds/playtest/T75-T50-RESULTS.md` and `docs/two-worlds/playtest/WAVE4-RESULTS.md`.
 
 ## Build and test on Windows
 

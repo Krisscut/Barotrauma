@@ -3,6 +3,7 @@
 using Barotrauma.Particles;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml.Linq;
 
 namespace Barotrauma
@@ -76,11 +77,20 @@ namespace Barotrauma
         /// <summary>The world of the submarine test that is running, or null.</summary>
         public WorldContext? TestContext => test?.Context;
 
-        private ShipyardSession(WorldContext gameContext, WorldContext editorContext, XElement initialDesign)
+        /// <summary>Name of the submarine being edited, and the key of its local draft (<see cref="ShipyardDrafts"/>).</summary>
+        public string SubmarineName { get; }
+        public string DraftKey { get; }
+        /// <summary>True once this session wrote (or restored) the draft file of <see cref="DraftKey"/>.</summary>
+        public bool DraftWritten { get; set; }
+        private DateTime nextDraftAutosave = DateTime.Now.AddSeconds(ShipyardDrafts.AutosaveSeconds);
+
+        private ShipyardSession(WorldContext gameContext, WorldContext editorContext, XElement initialDesign, string submarineName)
         {
             GameContext = gameContext;
             EditorContext = editorContext;
             InitialDesign = initialDesign;
+            SubmarineName = submarineName;
+            DraftKey = ShipyardDrafts.KeyFor(submarineName);
         }
 
         /// <summary>
@@ -177,6 +187,12 @@ namespace Barotrauma
         {
             if (Active is { } session)
             {
+                // local draft of the changes, in case the round ends, the client leaves or the game crashes
+                if (!closeRequested && DateTime.Now >= session.nextDraftAutosave)
+                {
+                    session.nextDraftAutosave = DateTime.Now.AddSeconds(ShipyardDrafts.AutosaveSeconds);
+                    ShipyardDrafts.Save(session, "autosave");
+                }
                 // a test ends before anything else (when asked, or when the session is closed or the game is quit)
                 if (session.test != null && (session.testEndRequested || closeRequested))
                 {
@@ -352,7 +368,7 @@ namespace Barotrauma
             // the editor world has no game session, as in the original editor: otherwise the editor's copy of the submarine
             // (same ID as the round's) registers on the campaign's UpgradeManager and collides with the round's submarine
             var editorContext = new WorldContext("Shipyard", WorldContextKind.Editor) { OverridesGameSession = true };
-            var session = new ShipyardSession(gameContext, editorContext, initialDesign);
+            var session = new ShipyardSession(gameContext, editorContext, initialDesign, design.Name);
             Active = session;
             WorldContext.DefaultWorldRunsInBackground = gameContext == WorldContext.Default;
             DebugConsole.NewMessage($"Shipyard: editing \"{design.Name}\" in world \"{session.EditorContext.Name}\" while the round keeps running.");
@@ -364,7 +380,33 @@ namespace Barotrauma
                 GameMain.SubEditorScreen.Select(enableAutoSave: false, useBackupSubmarineInfo: false);
                 GameMain.SubEditorScreen.LoadSub(design);
                 session.CaptureInitialEditorState();
+                ShipyardDrafts.OfferRestore(session);
             }
+        }
+
+        /// <summary>
+        /// Replaces the design in the editor with a restored draft (<see cref="ShipyardDrafts.OfferRestore"/>). The design the session
+        /// opened on stays the reference (<see cref="InitialEditorDesign"/>, costs and rules); the items of the restored design that
+        /// match an item of that design (same ID and identifier) count as existing ones.
+        /// </summary>
+        public void RestoreDraft(XElement draftDesign)
+        {
+            using (WorldContext.Enter(EditorContext))
+            {
+                string? filePath = Submarine.MainSub?.Info?.FilePath;
+                GameMain.SubEditorScreen.LoadSub(new SubmarineInfo(filePath ?? string.Empty, element: new XElement(draftDesign)));
+                var openedItems = new HashSet<(int, string)>();
+                foreach (var element in InitialEditorDesign?.Elements("Item") ?? Array.Empty<XElement>())
+                {
+                    if (int.TryParse(element.Attribute("ID")?.Value, out int id))
+                    {
+                        openedItems.Add((id, (element.Attribute("identifier")?.Value ?? string.Empty).ToLowerInvariant()));
+                    }
+                }
+                initialEditorItems = new HashSet<Item>(Item.ItemList.Where(item => openedItems.Contains((item.ID, item.Prefab.Identifier.Value.ToLowerInvariant()))));
+            }
+            DraftWritten = true;
+            DebugConsole.NewMessage($"Shipyard: restored the draft of \"{SubmarineName}\".");
         }
 
         /// <summary>Called in the editor world right after the design was loaded (T75, see <see cref="InitialEditorItems"/>).</summary>
@@ -384,6 +426,7 @@ namespace Barotrauma
 
         private void Close()
         {
+            ShipyardDrafts.Save(this, "editor closed");
             EndTest();
 
             using (WorldContext.Enter(GameContext))
@@ -409,6 +452,7 @@ namespace Barotrauma
             if (Active is not { } session) { return; }
             session.pendingTest = null;
             session.pendingQuitToMainMenu = null;
+            ShipyardDrafts.Save(session, "left the round");
             session.EndTest(backToEditor: false);
             if (Screen.Selected == GameMain.SubEditorScreen)
             {

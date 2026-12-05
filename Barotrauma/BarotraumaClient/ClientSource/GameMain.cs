@@ -1385,6 +1385,8 @@ namespace Barotrauma
         protected override void OnExiting(object sender, EventArgs args)
         {
             IsExiting = true;
+            // MODIFIED (two worlds): the game is closed with the shipyard open: keep a local draft of the changes (nothing without a session)
+            if (ShipyardSession.Active is { } shipyardSession) { ShipyardDrafts.Save(shipyardSession, "game closed"); }
             CreatureMetrics.Save();
             DebugConsole.NewMessage("Exiting...");
             Client?.Quit();
