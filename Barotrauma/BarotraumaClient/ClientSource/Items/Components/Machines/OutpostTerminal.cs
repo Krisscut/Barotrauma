@@ -19,6 +19,7 @@ namespace Barotrauma.Items.Components
 
             selectionUI.RefreshSubmarineDisplay(true, setTransferOptionToTrue: true);
             GuiFrame = selectionUI.GuiFrame;
+            ShipyardTerminal.AddButton(GuiFrame, item); // MODIFIED (two worlds): "Shipyard" button that opens the in-round editor (T52)
             IsActive = true;
             return base.Select(character);
         }
@@ -32,6 +33,9 @@ namespace Barotrauma.Items.Components
             }
 
             base.Update(deltaTime, cam);
+
+            // MODIFIED (two worlds): while the shipyard editor is shown, the terminal stays selected but must not read the arrow keys (T52)
+            if (ShipyardSession.IsRoundInBackground) { return; }
 
             selectionUI?.Update();
         }

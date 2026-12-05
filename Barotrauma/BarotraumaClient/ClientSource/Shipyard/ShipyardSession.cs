@@ -112,6 +112,8 @@ namespace Barotrauma
         public static void RequestTest(ShipyardTestRequest request)
         {
             if (Active == null || Active.test != null || Active.pendingTest != null) { return; }
+            // T52: no test in multiplayer without the dev switch (T50 open point 2)
+            if (!ShipyardTerminal.CanTest(out string reason)) { new GUIMessageBox("Shipyard", reason); return; }
             Active.pendingTest = request;
         }
 
