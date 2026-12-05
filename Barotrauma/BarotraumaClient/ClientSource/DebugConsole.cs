@@ -513,6 +513,12 @@ namespace Barotrauma
                     ShipyardSettingsMenu.Open();
                     return;
                 }
+                // MODIFIED (two worlds): "shipyard roundtrip" serializes and deserializes every command of the editor's undo list (wave 6, T61)
+                if (args.Length > 0 && args[0].Equals("roundtrip", StringComparison.OrdinalIgnoreCase))
+                {
+                    foreach (string line in EditorCommandSerializer.RoundTripAll(SubEditorScreen.Commands)) { NewMessage(line); }
+                    return;
+                }
                 if (args.Length > 0 && args[0].Equals("close", StringComparison.OrdinalIgnoreCase))
                 {
                     if (ShipyardSession.Active == null) { ThrowError("The shipyard is not open."); return; }
