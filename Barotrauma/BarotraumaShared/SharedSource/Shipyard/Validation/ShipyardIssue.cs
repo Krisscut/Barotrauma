@@ -40,7 +40,9 @@ namespace Barotrauma.Shipyard
         /// <summary>A new item can be picked up and is neither attached nor contained: it is made or bought by the crew.</summary>
         LooseItemAdded,
         /// <summary>An entity has an upgrade level higher than in the current design: upgrades are bought from the upgrade store.</summary>
-        UpgradeAdded
+        UpgradeAdded,
+        /// <summary>The shipyard cannot build an entity: it has no recipe, no deconstruction output, no material cost (ShipyardBill).</summary>
+        Unbuildable
     }
 
     /// <summary>One problem found by <see cref="ShipyardValidator"/>.</summary>

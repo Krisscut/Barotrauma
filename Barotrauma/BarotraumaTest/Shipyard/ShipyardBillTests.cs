@@ -55,14 +55,45 @@ public class ShipyardBillTests
     }
 
     [Fact]
-    public void ItemsWithoutRecipe_AreListedAsMoneyOnly()
+    public void EntitiesWithoutMaterials_AreUnbuildable_HullsGapsWaypointsAreNotBilled()
     {
-        var after = Sub(new XElement("Structure", new XAttribute("identifier", "wall"), new XAttribute("ID", 1)), Item(2, "reactor1"));
+        var after = Sub(new XElement("Structure", new XAttribute("identifier", "wall"), new XAttribute("ID", 1)), Item(2, "reactor1"),
+            new XElement("Hull", new XAttribute("ID", 3), new XAttribute("rect", "0,0,100,100")),
+            new XElement("Gap", new XAttribute("ID", 4)), new XElement("WayPoint", new XAttribute("ID", 5)));
 
         var bill = Bill(Sub(), after);
 
         bill.IsEmpty.Should().BeTrue();
-        bill.Lines.Should().HaveCount(2).And.OnlyContain(l => !l.HasRecipe && l.Materials.Count == 0);
+        bill.Lines.Select(l => l.Change.Id).Should().Equal((ushort)1, (ushort)2);
+        bill.Unbuildable.Should().HaveCount(2);
+        bill.Issues.Select(i => (i.Code, i.Severity, i.EntityIds[0])).Should().Equal(
+            (ShipyardIssueCode.Unbuildable, ShipyardIssueSeverity.Error, (ushort)1),
+            (ShipyardIssueCode.Unbuildable, ShipyardIssueSeverity.Error, (ushort)2));
+    }
+
+    [Theory]
+    [InlineData("0,0,128,64", 1024, 8)]
+    [InlineData("10,-5,100,10", 1024, 1)]   // rounded up
+    [InlineData("0,0,1,1", 1024, 1)]        // at least one
+    [InlineData("0,0,1025,1", 1024, 2)]
+    public void ByArea_RoundsUp(string rect, int units, int expected)
+    {
+        var wall = new XElement("Structure", new XAttribute("identifier", "wall"), new XAttribute("ID", 1), new XAttribute("rect", rect));
+
+        ShipyardBill.ByArea(wall, "steel", units).Should().Equal(new ShipyardMaterial("steel", expected));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("0,0,10")]
+    [InlineData("0,0,0,10")]
+    [InlineData("0,0,a,10")]
+    public void ByArea_MalformedRect_IsNull(string? rect)
+    {
+        var wall = new XElement("Structure", new XAttribute("ID", 1));
+        if (rect != null) { wall.SetAttributeValue("rect", rect); }
+
+        ShipyardBill.ByArea(wall, "steel", 1024).Should().BeNull();
     }
 
     [Fact]
