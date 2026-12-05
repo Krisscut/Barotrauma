@@ -43,14 +43,22 @@ namespace Barotrauma.Shipyard
         /// Runs all the balance checks on <paramref name="newDesign"/>. An entity "exists" when <paramref name="currentDesign"/>
         /// has an entity with the same ID and the same element name and identifier; with no current design, every entity is new.
         /// Result is ordered by code, then first entity ID, then detail.
+        /// The checks that need prefab data (<see cref="CheckResources"/>, <see cref="CheckLockedProperties"/>) run only when
+        /// <paramref name="prefabs"/> is given; the game passes <see cref="PrefabRulesPolicy"/>.
         /// </summary>
-        public static IReadOnlyList<ShipyardIssue> Check(XElement newDesign, XElement? currentDesign)
+        public static IReadOnlyList<ShipyardIssue> Check(XElement newDesign, XElement? currentDesign, IShipyardPrefabPolicy? prefabs = null)
         {
             var issues = new List<ShipyardIssue>();
             if (newDesign == null) { return issues; }
             issues.AddRange(CheckAddedContents(newDesign, currentDesign));
             issues.AddRange(CheckAddedLooseItems(newDesign, currentDesign));
             issues.AddRange(CheckUpgrades(newDesign, currentDesign));
+            issues.AddRange(CheckItemSwaps(newDesign, currentDesign));
+            if (prefabs != null)
+            {
+                issues.AddRange(CheckResources(newDesign, currentDesign, prefabs));
+                issues.AddRange(CheckLockedProperties(newDesign, currentDesign, prefabs));
+            }
             return issues
                 .OrderBy(i => i.Code)
                 .ThenBy(i => i.EntityIds.Count > 0 ? (int)i.EntityIds[0] : -1)
@@ -125,6 +133,188 @@ namespace Barotrauma.Shipyard
                 }
             }
         }
+
+        /// <summary>
+        /// <see cref="ShipyardIssueCode.ItemSwapChanged"/> (error): an item has a <c>pendingswap</c> it did not have in the current
+        /// design (or another one). Turret and machine swaps are bought from the upgrade store; replacing an item by another
+        /// prefab in the editor is a Replaced change, built and paid like a new item. Cancelling a pending swap is allowed.
+        /// </summary>
+        public static IEnumerable<ShipyardIssue> CheckItemSwaps(XElement newDesign, XElement? currentDesign)
+        {
+            var existing = ExistingEntities(currentDesign);
+            foreach (var item in newDesign.Elements().Where(e => e.Name.LocalName == "Item"))
+            {
+                if (!TryGetId(item, out ushort id)) { continue; }
+                string swap = (GetAttribute(item, "pendingswap") ?? "").Trim();
+                if (swap.Length == 0) { continue; }
+                existing.TryGetValue(id, out var before);
+                string oldSwap = before != null && SameEntity(before, item) ? (GetAttribute(before, "pendingswap") ?? "").Trim() : "";
+                if (swap.Equals(oldSwap, StringComparison.OrdinalIgnoreCase)) { continue; }
+                yield return new ShipyardIssue(ShipyardIssueCode.ItemSwapChanged, ShipyardIssueSeverity.Error, new[] { id },
+                    $"Item {id} ({IdentifierOf(item)}) has a pending swap to '{swap}'" + (oldSwap.Length > 0 ? $" instead of '{oldSwap}'" : "") +
+                    ": item swaps are bought from the upgrade store.");
+            }
+        }
+
+        /// <summary>
+        /// <see cref="ShipyardIssueCode.ResourceAdded"/> (error): a new item attached to a wall whose prefab is a resource
+        /// (ores, minerals, plants the game grows on cave walls), a catalogue item or an item the crew carries
+        /// (<see cref="IShipyardPrefabPolicy.IsResourceOrCarried"/>). Placed "attached" in the editor, it passes
+        /// <see cref="CheckAddedLooseItems"/>, and the crew picks it. Loose and contained ones are already reported by the other checks.
+        /// </summary>
+        public static IEnumerable<ShipyardIssue> CheckResources(XElement newDesign, XElement? currentDesign, IShipyardPrefabPolicy prefabs)
+        {
+            if (prefabs == null) { throw new ArgumentNullException(nameof(prefabs)); }
+            var existing = ExistingEntities(currentDesign);
+            var contained = new HashSet<ushort>(ContainedLinks(newDesign).Select(l => l.Contained));
+            foreach (var item in newDesign.Elements().Where(e => e.Name.LocalName == "Item"))
+            {
+                if (!TryGetId(item, out ushort id) || contained.Contains(id) || IsExisting(item, existing)) { continue; }
+                if (!item.Elements().Any(c => IsPickableComponent(c.Name.LocalName) && IsTrue(c.Attribute("attached")))) { continue; }
+                if (!prefabs.IsResourceOrCarried(IdentifierOf(item))) { continue; }
+                yield return new ShipyardIssue(ShipyardIssueCode.ResourceAdded, ShipyardIssueSeverity.Error, new[] { id },
+                    $"New item {id} ({IdentifierOf(item)}) is a resource or an item the crew carries: it must be gathered, made or bought by the crew.");
+            }
+        }
+
+        /// <summary>
+        /// <see cref="ShipyardIssueCode.LockedPropertyChanged"/> (error): a saved property that the editor can change but a crew
+        /// cannot in game (<see cref="IShipyardPrefabPolicy.IsLockedProperty"/>: a reactor's MaxPowerOutput, an engine's MaxForce,
+        /// a battery's Capacity, the item's healthmultiplier...) differs from the current design on an existing item, or from
+        /// the prefab's value on a new item. Position, rotation, flip, links, wiring, labels and runtime state
+        /// (<see cref="ShipyardDiff.IgnoredAttributes"/>) are never reported. A property missing on one side counts as the prefab's
+        /// value (the game loads it so); a property whose prefab value is unknown is checked on existing items only.
+        /// Values are compared case-insensitively, numbers (and lists of numbers) with a small tolerance, other lists as sets.
+        /// </summary>
+        public static IEnumerable<ShipyardIssue> CheckLockedProperties(XElement newDesign, XElement? currentDesign, IShipyardPrefabPolicy prefabs)
+        {
+            if (prefabs == null) { throw new ArgumentNullException(nameof(prefabs)); }
+            var existing = ExistingEntities(currentDesign);
+            foreach (var item in newDesign.Elements().Where(e => e.Name.LocalName == "Item"))
+            {
+                if (!TryGetId(item, out ushort id)) { continue; }
+                string identifier = IdentifierOf(item);
+                existing.TryGetValue(id, out var before);
+                if (before != null && !SameEntity(before, item)) { before = null; }
+                foreach (var (elementName, after, old) in PropertyScopes(item, before))
+                {
+                    var names = after.Attributes().Select(a => a.Name.LocalName)
+                        .Concat(old?.Attributes().Select(a => a.Name.LocalName) ?? Enumerable.Empty<string>())
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
+                    foreach (string name in names)
+                    {
+                        if (IsAlwaysAllowed(elementName, name) || ShipyardDiff.IgnoredAttributes.IsIgnored(elementName, name)) { continue; }
+                        if (!prefabs.IsLockedProperty(identifier, elementName, name)) { continue; }
+                        string? newValue = GetAttribute(after, name);
+                        string? oldValue;
+                        if (before != null)
+                        {
+                            oldValue = old != null ? GetAttribute(old, name) : null;
+                            if (oldValue == null && newValue == null) { continue; }
+                        }
+                        else
+                        {
+                            if (newValue == null) { continue; }
+                            oldValue = null;
+                        }
+                        if (oldValue == null || newValue == null)
+                        {
+                            string? prefabValue = prefabs.GetPrefabValue(identifier, elementName, name);
+                            oldValue ??= prefabValue;
+                            newValue ??= prefabValue;
+                            if (oldValue == null || newValue == null) { continue; }
+                        }
+                        if (ValuesEqual(oldValue, newValue)) { continue; }
+                        string where = elementName == "Item" ? name : $"{elementName}.{name}";
+                        yield return new ShipyardIssue(ShipyardIssueCode.LockedPropertyChanged, ShipyardIssueSeverity.Error, new[] { id },
+                            before != null
+                                ? $"Item {id} ({identifier}): {where} changed from '{oldValue}' to '{newValue}': it cannot be changed in game."
+                                : $"New item {id} ({identifier}): {where} is '{newValue}' instead of the prefab's '{oldValue}': it cannot be changed in game.");
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// The item element itself ("Item"), then each component element with the matching element of the current design
+        /// (matched by name and position among the components of that name: components are saved in the order of the prefab).
+        /// </summary>
+        private static IEnumerable<(string ElementName, XElement After, XElement? Before)> PropertyScopes(XElement item, XElement? before)
+        {
+            yield return ("Item", item, before);
+            var seen = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var component in item.Elements())
+            {
+                string name = component.Name.LocalName;
+                if (name.Equals("Upgrade", StringComparison.OrdinalIgnoreCase)) { continue; } // CheckUpgrades
+                seen.TryGetValue(name, out int index);
+                seen[name] = index + 1;
+                var old = before?.Elements().Where(e => e.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase)).ElementAtOrDefault(index);
+                yield return (name, component, old);
+            }
+        }
+
+        /// <summary>
+        /// Attributes a plan may always change, even if the game's property is editor-only: placement (rect, rotation, flip),
+        /// identity, links, item swaps (<see cref="CheckItemSwaps"/>), and labels (the whole ItemLabel component: text and
+        /// look of a sign are cosmetic, and ItemLabel's properties exist on the client only).
+        /// </summary>
+        private static bool IsAlwaysAllowed(string elementName, string attributeName)
+        {
+            if (elementName.Equals("ItemLabel", StringComparison.OrdinalIgnoreCase)) { return true; }
+            if (!elementName.Equals("Item", StringComparison.OrdinalIgnoreCase)) { return false; }
+            switch (attributeName.ToLowerInvariant())
+            {
+                case "id":
+                case "identifier":
+                case "name":
+                case "rect":
+                case "rotation":
+                case "flippedx":
+                case "flippedy":
+                case "linked":
+                case "pendingswap":
+                case "availableswaps":
+                case "isoverride":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// True if two saved values are the same: equal ignoring case, or lists (separated by ',' or ';') of the same numbers
+        /// (relative tolerance 1e-4: "10000" and "10000.0" are equal), or the same set of other values ("a,b" and "B,A").
+        /// </summary>
+        public static bool ValuesEqual(string a, string b)
+        {
+            a = (a ?? "").Trim();
+            b = (b ?? "").Trim();
+            if (a.Equals(b, StringComparison.OrdinalIgnoreCase)) { return true; }
+            var tokensA = Tokens(a);
+            var tokensB = Tokens(b);
+            var numbersA = tokensA.Select(ParseDouble).ToList();
+            var numbersB = tokensB.Select(ParseDouble).ToList();
+            if (numbersA.All(n => n.HasValue) && numbersB.All(n => n.HasValue))
+            {
+                if (numbersA.Count != numbersB.Count) { return false; }
+                for (int i = 0; i < numbersA.Count; i++)
+                {
+                    double x = numbersA[i]!.Value, y = numbersB[i]!.Value;
+                    if (Math.Abs(x - y) > 1e-4 * Math.Max(1.0, Math.Max(Math.Abs(x), Math.Abs(y)))) { return false; }
+                }
+                return true;
+            }
+            return new HashSet<string>(tokensA, StringComparer.OrdinalIgnoreCase).SetEquals(tokensB);
+
+            static List<string> Tokens(string s) => s.Split(',', ';').Select(t => t.Trim()).Where(t => t.Length > 0).ToList();
+            static double? ParseDouble(string s) =>
+                double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : null;
+        }
+
+        private static string? GetAttribute(XElement e, string name) =>
+            e.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value;
 
         /// <summary>
         /// A copy of <paramref name="newDesign"/> without the new contents (see <see cref="CheckAddedContents"/>), nested ones included:

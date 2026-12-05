@@ -16,6 +16,9 @@ sealed class ConditionallyEditable : Editable
 
     private readonly bool onlyInEditors;
 
+    /// <summary>False if the property can also be edited in game (when the condition holds).</summary>
+    public bool OnlyInEditors => onlyInEditors; // MODIFIED (two worlds): read by the shipyard balance rules (PrefabRulesPolicy)
+
     public enum ConditionType
     {
         //These need to exist at compile time, so it is a little awkward
