@@ -799,10 +799,14 @@ namespace Barotrauma
             => Quad2D.FromSubmarineRectangle(rect);
 
         public static List<MapEntity> LoadAll(Submarine submarine, XElement parentElement, string filePath, int idOffset)
-        {
-            IdRemap idRemap = new IdRemap(parentElement, idOffset);
+            => LoadAll(submarine, parentElement, filePath, new IdRemap(parentElement, idOffset));
 
-            bool containsHiddenContainers = false;
+        // MODIFIED (two worlds): the ID remapper is a parameter, so the editor commands can load entities with the exact IDs
+        // written in the XML (new IdRemap(null, 0) keeps every ID as it is). allowEntityReplacement = false skips the
+        // "turn a vent into a loose vent" conversion, which must not happen to a command's entities (T61c).
+        public static List<MapEntity> LoadAll(Submarine submarine, XElement parentElement, string filePath, IdRemap idRemap, bool allowEntityReplacement = true)
+        {
+            bool containsHiddenContainers = !allowEntityReplacement;
             bool hiddenContainerCreated = false;
             MTRandom hiddenContainerRNG = new MTRandom(ToolBox.StringToInt(submarine.Info.Name));
             foreach (var element in parentElement.Elements())
