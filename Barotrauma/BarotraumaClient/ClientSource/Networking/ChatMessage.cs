@@ -89,7 +89,7 @@ namespace Barotrauma.Networking
                         targetRoom = senderCharacter?.CurrentHull?.DisplayName?.Value;
                     }
 
-                    if (GameMain.Client.GameStarted && Screen.Selected == GameMain.GameScreen)
+                    if (GameMain.Client.GameStarted && ShipyardNetwork.IsInRound) // MODIFIED (two worlds): orders reach the round behind a shipyard session too (T50)
                     {
                         Order order = null;
                         switch (orderMessageInfo.TargetType)

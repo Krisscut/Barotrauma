@@ -355,7 +355,7 @@ namespace Barotrauma
             DateTime timeOut = DateTime.Now + GameClient.LevelTransitionTimeOut;
             while (Level.Loaded == prevLevel || Level.Loaded == null)
             {
-                if (DateTime.Now > timeOut || Screen.Selected != GameMain.GameScreen)  { break; }
+                if (DateTime.Now > timeOut || !ShipyardNetwork.IsInRound)  { break; } // MODIFIED (two worlds): a shipyard session does not mean the client left the round (T50)
                 yield return CoroutineStatus.Running;
             }
 

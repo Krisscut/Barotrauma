@@ -121,7 +121,7 @@ namespace Barotrauma.Networking
 
             if (senderEndpoint != ServerEndpoint) { return; }
 
-            timeout = Screen.Selected == GameMain.GameScreen
+            timeout = ShipyardNetwork.IsInRound // MODIFIED (two worlds): still in the round behind a shipyard session (T50)
                 ? NetworkConnection.TimeoutThresholdInGame
                 : NetworkConnection.TimeoutThresholdNotInGame;
 
