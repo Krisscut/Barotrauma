@@ -343,6 +343,8 @@ namespace Barotrauma
 
         private GUIFrame wiringToolPanel;
 
+        private ShipyardCostPanel shipyardCostPanel; // MODIFIED (two worlds): shipyard cost panel (T74), only while a shipyard session is open
+
         private Option<DateTime> editorSelectedTime;
 
         private GUIImage previewImage;
@@ -5766,6 +5768,7 @@ namespace Barotrauma
             previouslyUsedPanel.AddToGUIUpdateList();
             undoBufferPanel.AddToGUIUpdateList();
             entityCountPanel.AddToGUIUpdateList();
+            shipyardCostPanel?.AddToGUIUpdateList(); // MODIFIED (two worlds): shipyard cost panel (T74)
             layerPanel.AddToGUIUpdateList();
             TopPanel.AddToGUIUpdateList();
 
@@ -5811,7 +5814,8 @@ namespace Barotrauma
             return (EntityMenu?.MouseRect.Contains(PlayerInput.MousePosition) ?? false)
                    || (entityCountPanel?.MouseRect.Contains(PlayerInput.MousePosition) ?? false)
                    || (MapEntity.EditingHUD?.MouseRect.Contains(PlayerInput.MousePosition) ?? false)
-                   || (TopPanel?.MouseRect.Contains(PlayerInput.MousePosition) ?? false);
+                   || (TopPanel?.MouseRect.Contains(PlayerInput.MousePosition) ?? false)
+                   || (shipyardCostPanel?.IsMouseOn() ?? false); // MODIFIED (two worlds): shipyard cost panel (T74)
         }
 
         private static void Redo(int amount)
@@ -5991,6 +5995,7 @@ namespace Barotrauma
 
         public void UpdateUndoHistoryPanel()
         {
+            shipyardCostPanel?.MarkDirty(); // MODIFIED (two worlds): shipyard cost panel (T74), recompute after an edit, undo or redo
             if (undoBufferPanel is null) { return; }
 
             undoBufferDisclaimer.Visible = mode == Mode.Wiring;
@@ -6046,6 +6051,7 @@ namespace Barotrauma
         {
             SkipInventorySlotUpdate = false;
             ImageManager.Update((float)deltaTime);
+            ShipyardCostPanel.UpdateFor(ref shipyardCostPanel, TopPanel?.Rect.Height ?? 0, (float)deltaTime); // MODIFIED (two worlds): shipyard cost panel (T74)
 
             Hull.UpdateCheats((float)deltaTime, cam);
 
