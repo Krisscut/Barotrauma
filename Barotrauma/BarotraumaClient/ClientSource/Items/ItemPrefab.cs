@@ -313,7 +313,8 @@ namespace Barotrauma
                     item.FindHull();
                     item.Submarine = Submarine.MainSub;
 
-                    if (PlayerInput.IsShiftDown())
+                    if (PlayerInput.IsShiftDown()
+                        && !ShipyardEditorRules.RefuseNewItemInContainer(potentialContainer)) // MODIFIED (two worlds): shipyard balance rules (T75), no new contents during a session
                     {
                         if (potentialContainer?.OwnInventory?.TryPutItem(item, Character.Controlled) ?? false)
                         {

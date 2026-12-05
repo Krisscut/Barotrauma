@@ -2,6 +2,7 @@
 // MODIFIED: "two worlds" fork. This file is not part of the original Barotrauma source.
 using Barotrauma.Particles;
 using System;
+using System.Collections.Generic;
 using System.Xml.Linq;
 
 namespace Barotrauma
@@ -41,6 +42,20 @@ namespace Barotrauma
 
         /// <summary>The design of the submarine when the session was opened (as saved in the round world).</summary>
         public XElement InitialDesign { get; }
+
+        /// <summary>
+        /// The items of the editor world right after the design was loaded in it (T75). Entity IDs can change between the round's world
+        /// and the editor's (<see cref="IdRemap"/> makes the loaded IDs contiguous, so a gap left by an item removed during the round shifts
+        /// the IDs after it), so the editor tells existing items apart by reference.
+        /// </summary>
+        public IReadOnlyCollection<Item> InitialEditorItems => initialEditorItems;
+        private HashSet<Item> initialEditorItems = new HashSet<Item>();
+
+        /// <summary>
+        /// The design as the editor saved it right after loading it, with the editor world's entity IDs (T75): what the editor's
+        /// balance checks compare against. Null if it could not be saved.
+        /// </summary>
+        public XElement? InitialEditorDesign { get; private set; }
 
         /// <summary>
         /// The submarine test that is running, if any. It runs in a third world, in the game screen,
@@ -281,6 +296,22 @@ namespace Barotrauma
                 GameMain.ParticleManager = new ParticleManager(GameMain.SubEditorScreen.Cam);
                 GameMain.SubEditorScreen.Select(enableAutoSave: false, useBackupSubmarineInfo: false);
                 GameMain.SubEditorScreen.LoadSub(design);
+                session.CaptureInitialEditorState();
+            }
+        }
+
+        /// <summary>Called in the editor world right after the design was loaded (T75, see <see cref="InitialEditorItems"/>).</summary>
+        private void CaptureInitialEditorState()
+        {
+            initialEditorItems = new HashSet<Item>(Item.ItemList);
+            try
+            {
+                InitialEditorDesign = Submarine.MainSub == null ? null : new XElement(new SubmarineInfo(Submarine.MainSub).SubmarineElement);
+            }
+            catch (Exception e)
+            {
+                InitialEditorDesign = null;
+                DebugConsole.ThrowError("Shipyard: could not save the design as loaded in the editor.", e);
             }
         }
 

@@ -1298,6 +1298,14 @@ namespace Barotrauma
                     return;
                 }
 
+                // MODIFIED (two worlds): shipyard balance rules (T75), new items cannot be put in a container during a session
+                if (ShipyardEditorRules.RefuseMoveIntoContainer(DraggingItems,
+                        selectedSlot?.ParentInventory ?? (DraggingItemToWorld ? Character.Controlled?.FocusedItem?.OwnInventory : null)))
+                {
+                    DraggingItems.Clear();
+                    return;
+                }
+
                 if (selectedSlot == null)
                 {
                     HandleOutsideInventoryDrop();

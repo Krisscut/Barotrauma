@@ -1243,6 +1243,7 @@ namespace Barotrauma
             {
                 var testDesign = backedUpSubInfo;
                 backedUpSubInfo = null;
+                ShipyardEditorRules.ShowIssues(testDesign.SubmarineElement, "Before this test"); // MODIFIED (two worlds): shipyard balance rules (T75), not blocking yet
                 var testLayers = Layers.Select(kvp => (kvp.Key.ToIdentifier(), kvp.Value.IsVisible)).ToList();
                 ShipyardSession.RequestTest(new ShipyardTestRequest(
                     testDesign,
@@ -1422,6 +1423,7 @@ namespace Barotrauma
             };
             frame.RectTransform.MinSize = new Point(0, frame.Rect.Width);
             frame.RectTransform.MaxSize = new Point(int.MaxValue, frame.Rect.Width);
+            frame.Visible = ShipyardEditorRules.ShowInEntityList(ep); // MODIFIED (two worlds): shipyard balance rules, loose items hidden during a session (T75)
 
             LocalizedString name = legacy ? TextManager.GetWithVariable("legacyitemformat", "[name]", ep.Name) : ep.Name;
             frame.ToolTip = ep.CreateTooltipText();
@@ -4472,7 +4474,7 @@ namespace Barotrauma
                 var innerList = child.GetChild<GUIListBox>();
                 foreach (GUIComponent grandChild in innerList.Content.Children)
                 {
-                    grandChild.Visible = true;
+                    grandChild.Visible = ShipyardEditorRules.ShowInEntityList(grandChild.UserData as MapEntityPrefab); // MODIFIED (two worlds): shipyard balance rules (T75), was "true"
                 }
             }
 
@@ -4501,7 +4503,8 @@ namespace Barotrauma
                     var innerList = child.GetChild<GUIListBox>();
                     foreach (GUIComponent grandChild in innerList.Content.Children)
                     {
-                        grandChild.Visible = ((MapEntityPrefab)grandChild.UserData).Name.Value.Contains(filter, StringComparison.OrdinalIgnoreCase);
+                        grandChild.Visible = ((MapEntityPrefab)grandChild.UserData).Name.Value.Contains(filter, StringComparison.OrdinalIgnoreCase)
+                            && ShipyardEditorRules.ShowInEntityList((MapEntityPrefab)grandChild.UserData); // MODIFIED (two worlds): shipyard balance rules (T75)
                     }
                 };
                 categorizedEntityList.UpdateScrollBarSize();
@@ -4516,7 +4519,8 @@ namespace Barotrauma
             {
                 child.Visible =
                     (!selectedCategory.HasValue || ((MapEntityPrefab)child.UserData).Category.HasFlag(selectedCategory)) &&
-                    ((MapEntityPrefab)child.UserData).Name.Value.Contains(filter, StringComparison.OrdinalIgnoreCase);
+                    ((MapEntityPrefab)child.UserData).Name.Value.Contains(filter, StringComparison.OrdinalIgnoreCase) &&
+                    ShipyardEditorRules.ShowInEntityList((MapEntityPrefab)child.UserData); // MODIFIED (two worlds): shipyard balance rules (T75)
             }
             allEntityList.UpdateScrollBarSize();
             allEntityList.BarScroll = 0.0f;
@@ -6444,6 +6448,9 @@ namespace Barotrauma
 
                 // So we don't accidentally drag inventory items while doing this
                 if (DraggedItemPrefab != null) { Inventory.DraggingItems.Clear(); }
+
+                // MODIFIED (two worlds): shipyard balance rules (T75), no new contents during a session
+                if (DraggedItemPrefab != null && ShipyardEditorRules.RefuseNewItemsInSlots(inv)) { return; }
 
                 switch (DraggedItemPrefab)
                 {
