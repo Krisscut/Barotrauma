@@ -23,6 +23,8 @@ namespace Barotrauma.Networking
 
         /// <summary>The client in the shipyard, or null. Wave 5 allows one at a time.</summary>
         private Client? editor;
+        /// <summary>What the clients in the shipyard are doing (editing, testing a submarine), sent to every client.</summary>
+        private readonly ShipyardPresence presence = new ShipyardPresence();
         private float presenceResendTimer;
 
         public ShipyardServer(GameServer server)
@@ -50,6 +52,13 @@ namespace Barotrauma.Networking
                         return;
                     }
                     ReadSavedPlan(sender, inc.ReadBytes(length));
+                    break;
+                case ShipyardNetOpcode.PresenceState:
+                    var state = (ShipyardPresenceState)inc.ReadByte();
+                    if (editor == sender && state is ShipyardPresenceState.Editing or ShipyardPresenceState.Testing && presence.Set(sender.SessionId, state))
+                    {
+                        SendPresence();
+                    }
                     break;
                 case ShipyardNetOpcode.Closed:
                     if (editor == sender)
@@ -180,6 +189,8 @@ namespace Barotrauma.Networking
         {
             if (editor == client) { return; }
             editor = client;
+            presence.Clear();
+            if (client != null) { presence.Set(client.SessionId, ShipyardPresenceState.Editing); }
             SendPresence();
         }
 
@@ -187,13 +198,12 @@ namespace Barotrauma.Networking
         private void SendPresence()
         {
             presenceResendTimer = PresenceResendInterval;
-            IReadOnlyList<byte> editors = editor == null ? Array.Empty<byte>() : new[] { editor.SessionId };
+            byte[] data = presence.Encode();
             foreach (Client client in server.ConnectedClients.ToList())
             {
                 IWriteMessage msg = new WriteOnlyMessage().WithHeader(ServerPacketHeader.SHIPYARD);
                 msg.WriteByte((byte)ShipyardNetOpcode.Presence);
-                msg.WriteByte((byte)editors.Count);
-                foreach (byte id in editors) { msg.WriteByte(id); }
+                msg.WriteBytes(data, 0, data.Length);
                 server.ServerPeer.Send(msg, client.Connection, DeliveryMethod.Reliable);
             }
         }

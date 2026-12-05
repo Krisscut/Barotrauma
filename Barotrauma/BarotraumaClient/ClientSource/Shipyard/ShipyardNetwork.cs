@@ -1,6 +1,7 @@
 // MODIFIED: "two worlds" fork. This file is not part of the original Barotrauma source.
 #nullable enable
 using Barotrauma.Networking;
+using Barotrauma.Shipyard;
 using System;
 using System.Linq;
 using System.Xml.Linq;
@@ -87,15 +88,26 @@ namespace Barotrauma
             ShipyardSession.Abort();
         }
 
-        /// <summary>"In the shipyard" for the character of a player who is editing the submarine (T51), otherwise null.</summary>
+        /// <summary>
+        /// "In the shipyard" or "Testing a submarine" for the character, in the live round, of a player who is editing or testing (T51);
+        /// otherwise null. Only in the round's world: never in the editor world or over the crew of a submarine test.
+        /// </summary>
         public static string? PresenceLabel(Character character)
         {
-            if (GameMain.Client?.Shipyard is not { } shipyard || shipyard.Editors.Count == 0) { return null; }
+            if (GameMain.Client?.Shipyard is not { } shipyard || shipyard.Presence.Count == 0) { return null; }
+            if (ShipyardSession.Active is { } session && WorldContext.Current != session.GameContext) { return null; }
             foreach (Client c in GameMain.Client.ConnectedClients)
             {
-                if (c.Character == character && shipyard.IsEditing(c)) { return "In the shipyard"; }
+                if (c.Character == character) { return ShipyardPresence.Label(shipyard.StateOf(c)); }
             }
             return null;
+        }
+
+        /// <summary>Called when a submarine test starts or ends during a session: other players see "Testing a submarine" or "In the shipyard".</summary>
+        public static void OnTestStateChanged(bool testing)
+        {
+            if (!UsesServer || ShipyardSession.Active == null) { return; }
+            GameMain.Client?.GetOrCreateShipyard().SendPresenceState(testing ? ShipyardPresenceState.Testing : ShipyardPresenceState.Editing);
         }
 
         /// <summary>

@@ -263,6 +263,10 @@ namespace Barotrauma
                 DebugConsole.ThrowError("The submarine test could not be started, going back to the editor.");
                 EndTest();
             }
+            else
+            {
+                ShipyardNetwork.OnTestStateChanged(testing: true); // T51: other players see "Testing a submarine"
+            }
         }
 
         /// <summary>
@@ -307,6 +311,7 @@ namespace Barotrauma
 
             test = null;
             testEndRequested = false;
+            if (backToEditor) { ShipyardNetwork.OnTestStateChanged(testing: false); } // T51: other players see "In the shipyard" again
             GameMain.GameScreen.SwapCamera(endedTest.RoundCamera);
             endedTest.Context.Dispose();
 

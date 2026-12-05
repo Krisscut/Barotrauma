@@ -98,7 +98,9 @@ namespace Barotrauma.Shipyard
         SaveResult = 4,
         /// <summary>Client → server: the client's shipyard session is closed.</summary>
         Closed = 5,
-        /// <summary>Server → clients: session ids of the clients in the shipyard (count byte, then the ids).</summary>
-        Presence = 6
+        /// <summary>Server → clients: who is in the shipyard and doing what (<see cref="ShipyardPresence.Encode"/>: count byte, then id/state pairs).</summary>
+        Presence = 6,
+        /// <summary>Client → server: the editing client's <see cref="ShipyardPresenceState"/> changed (editing / testing a submarine).</summary>
+        PresenceState = 7
     }
 }

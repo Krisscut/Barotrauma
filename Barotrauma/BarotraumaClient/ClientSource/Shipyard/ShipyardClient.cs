@@ -15,7 +15,7 @@ namespace Barotrauma.Networking
     internal sealed class ShipyardClient
     {
         private readonly GameClient client;
-        private readonly HashSet<byte> editors = new HashSet<byte>();
+        private readonly ShipyardPresence presence = new ShipyardPresence();
 
         /// <summary>The design the server granted, until the session opens on it (see <see cref="TakeGrantedDesign"/>).</summary>
         private XElement? grantedDesign;
@@ -26,10 +26,19 @@ namespace Barotrauma.Networking
             this.client = client;
         }
 
-        /// <summary>Session ids of the clients in the shipyard, as the server last said.</summary>
-        public IReadOnlyCollection<byte> Editors => editors;
+        /// <summary>Who is in the shipyard and doing what, as the server last said.</summary>
+        public ShipyardPresence Presence => presence;
 
-        public bool IsEditing(Client? other) => other != null && editors.Contains(other.SessionId);
+        public ShipyardPresenceState StateOf(Client? other) => other == null ? ShipyardPresenceState.None : presence.Get(other.SessionId);
+
+        /// <summary>Tells the server whether this client is editing or testing a submarine (shown to the other players).</summary>
+        public void SendPresenceState(ShipyardPresenceState state)
+        {
+            IWriteMessage msg = new WriteOnlyMessage().WithHeader(ClientPacketHeader.SHIPYARD);
+            msg.WriteByte((byte)ShipyardNetOpcode.PresenceState);
+            msg.WriteByte((byte)state);
+            client.ClientPeer?.Send(msg, DeliveryMethod.Reliable);
+        }
 
         public void RequestOpen()
         {
@@ -74,7 +83,7 @@ namespace Barotrauma.Networking
         {
             awaitingOpen = false;
             grantedDesign = null;
-            editors.Remove(client.SessionId);
+            presence.Set(client.SessionId, ShipyardPresenceState.None);
             IWriteMessage msg = new WriteOnlyMessage().WithHeader(ClientPacketHeader.SHIPYARD);
             msg.WriteByte((byte)ShipyardNetOpcode.Closed);
             client.ClientPeer?.Send(msg, DeliveryMethod.Reliable);
@@ -85,7 +94,7 @@ namespace Barotrauma.Networking
         {
             awaitingOpen = false;
             grantedDesign = null;
-            editors.Clear();
+            presence.Clear();
         }
 
         public void ClientRead(IReadMessage inc)
@@ -137,10 +146,20 @@ namespace Barotrauma.Networking
                 case ShipyardNetOpcode.Presence:
                 {
                     int count = inc.ReadByte();
-                    editors.Clear();
-                    for (int i = 0; i < count; i++) { editors.Add(inc.ReadByte()); }
+                    var data = new byte[1 + count * 2];
+                    data[0] = (byte)count;
+                    for (int i = 1; i < data.Length; i++) { data[i] = inc.ReadByte(); }
+                    try
+                    {
+                        presence.Decode(data);
+                    }
+                    catch (System.FormatException e)
+                    {
+                        DebugConsole.AddWarning($"Shipyard: invalid presence list from the server ({e.Message}).");
+                        break;
+                    }
                     // the server may still list this client right after it closed its session: the local state wins
-                    if (ShipyardSession.Active == null) { editors.Remove(client.SessionId); }
+                    if (ShipyardSession.Active == null) { presence.Set(client.SessionId, ShipyardPresenceState.None); }
                     break;
                 }
                 default:
