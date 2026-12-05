@@ -523,7 +523,13 @@ namespace Barotrauma
                 // MODIFIED (two worlds): "shipyard roundtrip" serializes and deserializes every command of the editor's undo list (wave 6, T61)
                 if (args.Length > 0 && args[0].Equals("roundtrip", StringComparison.OrdinalIgnoreCase))
                 {
-                    foreach (string line in EditorCommandSerializer.RoundTripAll(SubEditorScreen.Commands)) { NewMessage(line); }
+                    // MODIFIED (two worlds, T61c): "shipyard roundtrip apply" plays the last add command as a second editor would
+                    var roundTripLines = args.Length > 1 && args[1].Equals("selftest", StringComparison.OrdinalIgnoreCase)
+                        ? EditorCommandSerializer.ReplaySelfTest(SubEditorScreen.Commands)
+                        : args.Length > 1 && args[1].Equals("apply", StringComparison.OrdinalIgnoreCase)
+                        ? EditorCommandSerializer.ReplayLastAdd(SubEditorScreen.Commands)
+                        : EditorCommandSerializer.RoundTripAll(SubEditorScreen.Commands);
+                    foreach (string line in roundTripLines) { NewMessage(line); }
                     return;
                 }
                 if (args.Length > 0 && args[0].Equals("close", StringComparison.OrdinalIgnoreCase))
