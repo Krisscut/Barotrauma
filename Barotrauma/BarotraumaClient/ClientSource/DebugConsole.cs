@@ -262,8 +262,8 @@ namespace Barotrauma
                 case "wikiimage_character":
                 case "wikiimage_sub":
                     return true;
-                // MODIFIED (two worlds): the local shipyard command, in multiplayer only with the -shipyardallowmp dev switch (T50)
-                case "shipyard" when ShipyardNetwork.AllowMultiplayer:
+                // MODIFIED (two worlds): the shipyard command; in multiplayer the server checks the permissions when asked to open it (T51)
+                case "shipyard":
                     return true;
                 default:
                     return client.HasConsoleCommandPermission(command);
@@ -492,8 +492,15 @@ namespace Barotrauma
             }, isCheat: true));
 
             // MODIFIED (two worlds): open the submarine editor during a single player round, while the round keeps running
-            commands.Add(new Command("shipyard", "shipyard [close|status|settings]: Edit the current submarine in the submarine editor while the round keeps running in the background (single player, experimental). \"shipyard close\" goes back to the round. \"shipyard status\" prints the worlds and their contents. \"shipyard settings\" opens the settings of the editor's entity list (playtest tool).", (string[] args) =>
+            commands.Add(new Command("shipyard", "shipyard [close|status|upload|settings]: Edit the current submarine in the submarine editor while the round keeps running in the background (experimental; in multiplayer the server checks the permission to manage the campaign and sends its saved plan). \"shipyard close\" goes back to the round. \"shipyard upload\" sends the design being edited to the server (multiplayer). \"shipyard status\" prints the worlds and their contents. \"shipyard settings\" opens the settings of the editor's entity list (playtest tool).", (string[] args) =>
             {
+                // MODIFIED (two worlds): "shipyard upload" stores the design being edited on the server (T51)
+                if (args.Length > 0 && args[0].Equals("upload", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (ShipyardSession.Active == null) { ThrowError("The shipyard is not open."); return; }
+                    if (!ShipyardNetwork.UploadEditorDesign("console")) { ThrowError("Nothing was sent (single player, or the -shipyardallowmp debug switch)."); }
+                    return;
+                }
                 // MODIFIED (two worlds): print the state of the shipyard worlds (T43)
                 if (args.Length > 0 && args[0].Equals("status", StringComparison.OrdinalIgnoreCase))
                 {

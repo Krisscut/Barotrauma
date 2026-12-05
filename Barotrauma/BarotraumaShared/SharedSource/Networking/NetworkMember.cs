@@ -49,7 +49,9 @@ namespace Barotrauma.Networking
 
         PLUGIN_SETTINGS,
 
-        PLUGIN_CUSTOM // custom packet for plugins
+        PLUGIN_CUSTOM, // custom packet for plugins
+
+        SHIPYARD // MODIFIED (two worlds): shipyard plan transfer and presence (T51), appended last so that no other value changes
     }
 
     public enum ClientNetSegment
@@ -113,7 +115,9 @@ namespace Barotrauma.Networking
 
         PLUGIN_SETTINGS,
 
-        PLUGIN_CUSTOM // custom packet for plugins
+        PLUGIN_CUSTOM, // custom packet for plugins
+
+        SHIPYARD // MODIFIED (two worlds): shipyard plan transfer and presence (T51), appended last so that no other value changes
     }
 
     public enum ServerNetSegment
