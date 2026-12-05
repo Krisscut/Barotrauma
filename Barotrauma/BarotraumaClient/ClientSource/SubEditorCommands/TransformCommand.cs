@@ -17,7 +17,7 @@ namespace Barotrauma
     /// <see cref="SubEditorScreen"/>
     /// <see cref="MapEntity"/>
     /// </summary>
-    internal class TransformCommand : Command
+    internal class TransformCommand : Command, IReplicableCommand
     {
         private readonly List<MapEntity> Receivers;
         private readonly List<Rectangle> NewData;
@@ -41,6 +41,14 @@ namespace Barotrauma
             OldData = oldData;
             Resized = resized;
         }
+
+        // MODIFIED (two worlds): replication (T61a). Receivers are written as their current replacement, as SetRects resolves them.
+        public XElement Serialize() =>
+            new XElement(EditorCommandSerializer.TransformElement,
+                new XAttribute("resized", Resized ? "true" : "false"),
+                EditorCommandSerializer.RefsAttribute("receivers", Receivers.Select(r => EditorRef.Of(r.GetReplacementOrThis()))),
+                new XAttribute("new", EditorCommandSerializer.FormatRects(NewData)),
+                new XAttribute("old", EditorCommandSerializer.FormatRects(OldData)));
 
         public override void Execute() => SetRects(NewData);
         public override void UnExecute() => SetRects(OldData);

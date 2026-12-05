@@ -15,7 +15,7 @@ namespace Barotrauma
     /// <summary>
     /// A command for applying changes from the <see cref="SubEditorScreen.TransformWidget"/>.
     /// </summary>
-    internal class TransformToolCommand : Command
+    internal class TransformToolCommand : Command, IReplicableCommand
     {
         private readonly Dictionary<MapEntity, SubEditorScreen.TransformData> originalData;
         public float? ScaleMult, RotationRad;
@@ -31,6 +31,68 @@ namespace Barotrauma
 
             MinScale = 0.01f / Math.Max(data.Values.Min(data => data.Scale), 0.01f);
             MaxScale = 10f / Math.Min(data.Values.Max(data => data.Scale), 10f);
+        }
+
+        // MODIFIED (two worlds): replication (T61a). Used when a command received from another editor is rebuilt.
+        private TransformToolCommand(Dictionary<MapEntity, SubEditorScreen.TransformData> data, Vector2 pivot, Vector2 wirePivot)
+        {
+            originalData = data;
+            Pivot = pivot;
+            this.wirePivot = wirePivot;
+            MinScale = 0.01f / Math.Max(data.Values.Min(data => data.Scale), 0.01f);
+            MaxScale = 10f / Math.Min(data.Values.Max(data => data.Scale), 10f);
+        }
+
+        /// <summary>Rebuilds a command from received data. <paramref name="data"/> must not be empty.</summary>
+        public static TransformToolCommand FromReplica(Dictionary<MapEntity, SubEditorScreen.TransformData> data, Vector2 pivot, Vector2 wirePivot,
+            float? scaleMult, float? rotationRad)
+            => new TransformToolCommand(data, pivot, wirePivot) { ScaleMult = scaleMult, RotationRad = rotationRad };
+
+        public XElement Serialize()
+        {
+            var element = new XElement(EditorCommandSerializer.TransformToolElement,
+                new XAttribute("pivot", EditorCommandSerializer.FormatVector(Pivot)),
+                new XAttribute("wirepivot", EditorCommandSerializer.FormatVector(wirePivot)));
+            if (ScaleMult.HasValue) { element.Add(new XAttribute("scalemult", EditorCommandSerializer.FormatFloat(ScaleMult.Value))); }
+            if (RotationRad.HasValue) { element.Add(new XAttribute("rotation", EditorCommandSerializer.FormatFloat(RotationRad.Value))); }
+            foreach ((MapEntity entity, SubEditorScreen.TransformData d) in originalData)
+            {
+                var e = new XElement("entity",
+                    new XAttribute("ref", EditorRef.Of(entity.GetReplacementOrThis()).ToString()),
+                    new XAttribute("scale", EditorCommandSerializer.FormatFloat(d.Scale)),
+                    new XAttribute("rotation", EditorCommandSerializer.FormatFloat(d.RotationRad)),
+                    new XAttribute("pos", EditorCommandSerializer.FormatVector(d.Pos)),
+                    new XAttribute("rect", EditorCommandSerializer.FormatRects(new[] { d.Rect })));
+                if (d.TexOffset.HasValue) { e.Add(new XAttribute("texoffset", EditorCommandSerializer.FormatVector(d.TexOffset.Value))); }
+                // A null dictionary (not an item) is written as no element; a dictionary that is empty as an empty element.
+                if (d.Wires != null)
+                {
+                    e.Add(new XElement("wires", d.Wires.Select(w => new XElement("wire",
+                        new XAttribute("ref", EditorRef.Of(w.Key).ToString()),
+                        new XAttribute("width", EditorCommandSerializer.FormatFloat(w.Value.Width)),
+                        new XAttribute("nodes", EditorCommandSerializer.FormatVectors(w.Value.Nodes))))));
+                }
+                if (d.TextScales != null)
+                {
+                    e.Add(new XElement("labels", d.TextScales.Select(l => new XElement("label",
+                        new XAttribute("ref", EditorRef.Of(l.Key).ToString()),
+                        new XAttribute("value", EditorCommandSerializer.FormatFloat(l.Value))))));
+                }
+                if (d.LightRanges != null)
+                {
+                    e.Add(new XElement("lights", d.LightRanges.Select(l => new XElement("light",
+                        new XAttribute("ref", EditorRef.Of(l.Key).ToString()),
+                        new XAttribute("value", EditorCommandSerializer.FormatFloat(l.Value))))));
+                }
+                if (d.TurretLimits != null)
+                {
+                    e.Add(new XElement("turrets", d.TurretLimits.Select(t => new XElement("turret",
+                        new XAttribute("ref", EditorRef.Of(t.Key).ToString()),
+                        new XAttribute("value", EditorCommandSerializer.FormatVector(t.Value))))));
+                }
+                element.Add(e);
+            }
+            return element;
         }
 
         public override void Execute() => UpdateTransforms(RotationRad ?? 0f, ScaleMult ?? 1f);
