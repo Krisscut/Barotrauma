@@ -15,7 +15,7 @@ namespace Barotrauma
     /// <summary>
     /// A command that sets item properties
     /// </summary>
-    public class PropertyCommand : Command
+    public class PropertyCommand : Command, IReplicableCommand
     {
         private Dictionary<object, List<ISerializableEntity>> OldProperties;
         private readonly List<ISerializableEntity> Receivers;
@@ -83,23 +83,44 @@ namespace Barotrauma
             OldProperties.Clear();
         }
 
+        // MODIFIED (two worlds): the replacement lookup moved out of SetProperties so that Serialize uses the same one (T61b).
+        private static ISerializableEntity GetCurrentReceiver(ISerializableEntity t)
+        {
+            switch (t)
+            {
+                case MapEntity me when me.GetReplacementOrThis() is ISerializableEntity sEntity:
+                    return sEntity;
+                case ItemComponent ic when ic.GetReplacementOrThis() is ISerializableEntity sItemComponent:
+                    return sItemComponent;
+                default:
+                    return t;
+            }
+        }
+
+        /// <summary>
+        /// MODIFIED (two worlds, T61b): the command as XML, for the other editors of the plan. The values are written as text through
+        /// <see cref="EditorCommandSerializer.ValueToText"/>, the receivers as <see cref="EditorRef"/>s.
+        /// </summary>
+        public XElement Serialize()
+        {
+            var element = new XElement(EditorCommandSerializer.PropertyElement,
+                new XAttribute("name", PropertyName.Value),
+                EditorCommandSerializer.RefsAttribute("receivers", Receivers.Select(r => EditorRef.Of(GetCurrentReceiver(r)))),
+                new XAttribute("value", EditorCommandSerializer.ValueToText(NewProperties)));
+            foreach (var (oldValue, receivers) in OldProperties)
+            {
+                element.Add(new XElement("old",
+                    new XAttribute("value", EditorCommandSerializer.ValueToText(oldValue)),
+                    EditorCommandSerializer.RefsAttribute("receivers", receivers.Select(r => EditorRef.Of(GetCurrentReceiver(r))))));
+            }
+            return element;
+        }
+
         private void SetProperties(bool undo)
         {
             foreach (ISerializableEntity t in Receivers)
             {
-                ISerializableEntity receiver;
-                switch (t)
-                {
-                    case MapEntity me when me.GetReplacementOrThis() is ISerializableEntity sEntity:
-                        receiver = sEntity;
-                        break;
-                    case ItemComponent ic when ic.GetReplacementOrThis() is ISerializableEntity sItemComponent:
-                        receiver = sItemComponent;
-                        break;
-                    default:
-                        receiver = t;
-                        break;
-                }
+                ISerializableEntity receiver = GetCurrentReceiver(t);
 
                 object data = NewProperties;
 
