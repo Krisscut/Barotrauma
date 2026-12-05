@@ -1304,3 +1304,5 @@ Barotrauma;Barotrauma.ShipyardSession;openRequested;Boolean;;field;private;clien
 Barotrauma;Barotrauma.ShipyardSession;closeRequested;Boolean;;field;private;client;process;;pending close request, processed between update steps (T40);
 OpenAL;OpenAL.Alc;CurrentErrorReasonCallback;ErrorReasonCallbackInternal;;field;private;client;process;;Windows only (#if WINDOWS), audio driver callback kept alive for native code;
 OpenAL;OpenAL.Alc;CurrentErrorReasonCallbackPtr;IntPtr;;field;private;client;process;;Windows only (#if WINDOWS), pointer to the callback above;
+Barotrauma;Barotrauma.ShipyardSettingsMenu;current;ShipyardSettings;;field;private;client;process;;temporary shipyard settings read from shipyard_settings.xml (playtest tool);
+Barotrauma;Barotrauma.ShipyardSettingsMenu;window;GUIMessageBox;;field;private;client;ui;;the open shipyard settings window (playtest tool);

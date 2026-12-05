@@ -4650,7 +4650,7 @@ namespace Barotrauma
                 };
                 availableLayerOptions.AddRange(Layers.Select(layer => new ContextMenuOption(layer.Key, true, onSelected: () => { MoveToLayer(layer.Key, targets); })));
 
-                GUIContextMenu.CreateContextMenu(
+                GUIContextMenu.CreateContextMenu(ShipyardEditorRules.WithSettingsOptions(targets, // MODIFIED (two worlds): shipyard settings options during a session
                     new ContextMenuOption("label.openlabel", isEnabled: allowOpening, onSelected: () => OpenItem(targetItem)),
                     new ContextMenuOption("editor.cut", isEnabled: hasTargets, onSelected: () => MapEntity.Cut(targets)),
                     new ContextMenuOption("editor.copytoclipboard", isEnabled: hasTargets, onSelected: () => MapEntity.Copy(targets)),
@@ -4667,8 +4667,15 @@ namespace Barotrauma
                     new ContextMenuOption("editor.layer.movetoactivelayer", isEnabled: !(layerList?.SelectedData as string).IsNullOrEmpty(), onSelected: () => { MoveToLayer(layerList.SelectedData as string, targets); }),
                     new ContextMenuOption("editor.layer.removefromlayer", isEnabled: targets.Any(t => t.Layer != string.Empty), onSelected: () => { targets.ForEach(t => t.Layer = string.Empty); }),
                     new ContextMenuOption("editor.layeroptions", isEnabled: hasTargets, availableLayerOptions.ToArray()),
-                    new ContextMenuOption(TextManager.GetWithVariable("editortip.shiftforextraoptions", "[button]", PlayerInput.SecondaryMouseLabel) + '\n' + TextManager.Get("editortip.altforruler"), isEnabled: false, onSelected: null));
+                    new ContextMenuOption(TextManager.GetWithVariable("editortip.shiftforextraoptions", "[button]", PlayerInput.SecondaryMouseLabel) + '\n' + TextManager.Get("editortip.altforruler"), isEnabled: false, onSelected: null))); // MODIFIED (two worlds): closes WithSettingsOptions
             }
+        }
+
+        // MODIFIED (two worlds): applies changed shipyard settings to the entity list (filter and category kept)
+        public void RefreshShipyardEntityList()
+        {
+            if (entityFilterBox == null) { return; }
+            FilterEntities(entityFilterBox.Text ?? "");
         }
 
         private void MoveToLayer(string layer, List<MapEntity> content)
@@ -6649,6 +6656,10 @@ namespace Barotrauma
                         if (GUI.IsMouseOn(entityFilterBox))
                         {
                             ClearFilter();
+                        }
+                        else if (ShipyardEditorRules.TryOpenEntityListMenu()) // MODIFIED (two worlds): shipyard settings options on the entity list, false without a session
+                        {
+                            DraggedItemPrefab = null;
                         }
                         else
                         {

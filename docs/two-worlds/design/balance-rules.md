@@ -53,6 +53,15 @@ A plan whose design breaks a rule cannot be validated: every rule issue is an **
 
 The editor layer is for comfort; the validation and apply layers are what count (in multiplayer the server runs them, a modified client cannot skip them).
 
+## Playtest settings (temporary)
+
+To find and fix list issues in game, what the editor's entity list offers can be tuned while a shipyard session is open (`ClientSource/Shipyard/ShipyardSettingsMenu.cs`, pure logic and tests in `SharedSource/Shipyard/Settings/ShipyardSettings.cs`):
+
+- `shipyard settings` in the console, or "Shipyard settings..." in the editor's right-click menu, opens a window: hide loose items (on by default), hidden categories, always-hidden and always-shown items (with Remove).
+- Right-click an entry of the entity list, or placed entities, for "Shipyard: hide ... from the list", "always show ..." and "reset ...".
+- Saved in `shipyard_settings.xml` next to the game (per machine, not per campaign or server). Always shown wins, then always hidden, then hidden categories, then the loose-item setting.
+- Only the list changes: `ShipyardRules` still reports a loose item placed through "always show". Once the lists are settled, the result should move into the prefab policy (T74) and this tool can go.
+
 ## Items fixed to a wall
 
 Items with `Holdable Attachable="true"` in their prefab: a crew fabricates them, then attaches them with a screwdriver or wrench. 124 prefabs in vanilla plus Home & Harbor, in four groups:

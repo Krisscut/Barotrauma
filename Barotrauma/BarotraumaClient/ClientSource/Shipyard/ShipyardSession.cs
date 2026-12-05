@@ -27,6 +27,12 @@ namespace Barotrauma
         public static bool IsRoundInBackground => Active is { } session && WorldContext.Current == session.GameContext;
 
         /// <summary>
+        /// True while the editor is shown (not a submarine test) and the current world is not the round's: cameras then
+        /// leave the sound listener alone, and <see cref="UpdateGameWorld"/> keeps it on the round's controlled character.
+        /// </summary>
+        public static bool KeepsRoundListener => Active is { } session && session.test == null && WorldContext.Current != session.GameContext;
+
+        /// <summary>
         /// True if a GUI element created in <paramref name="world"/> (a message box, for example) is shown and receives input:
         /// always without a session; with one, only if it belongs to the world of the selected screen. Otherwise a dialog of the
         /// round (an NPC conversation) would be drawn over the editor and take its mouse input.
@@ -195,6 +201,9 @@ namespace Barotrauma
                 if (test == null)
                 {
                     GameMain.GameScreen.Update(deltaTime);
+                    // the editor's camera does not move the listener (KeepsRoundListener): voice chat and the round's sounds
+                    // are heard from the player's character in the round, as if the editor were not open
+                    GameMain.GameScreen.Cam.UpdateListener();
                     return;
                 }
                 // the game screen shows the test: the round is updated with the camera it had before the test,

@@ -65,11 +65,42 @@ namespace Barotrauma
             return !pickable.Any(c => c.GetAttributeBool("attachable", false));
         }
 
-        /// <summary>Entity list: false for item prefabs that could only be placed as loose items while a shipyard session is open.</summary>
+        /// <summary>
+        /// Entity list while a shipyard session is open: what the shipyard settings show (by default, everything but item prefabs
+        /// that could only be placed as loose items; see <see cref="ShipyardSettingsMenu"/>).
+        /// </summary>
         public static bool ShowInEntityList(MapEntityPrefab? prefab)
         {
-            if (EditorSession == null) { return true; }
-            return prefab is not ItemPrefab itemPrefab || !IsLoosePrefab(itemPrefab);
+            if (EditorSession == null || prefab == null) { return true; }
+            return ShipyardSettings.IsShown(ShipyardSettingsMenu.Decide(prefab));
+        }
+
+        /// <summary>
+        /// Right-click with the mouse on an entry of the entity list, during a session: opens the shipyard settings options for that
+        /// prefab instead of the editor's menu (which acts on the highlighted entities) and returns true. False otherwise.
+        /// </summary>
+        public static bool TryOpenEntityListMenu()
+        {
+            if (EditorSession == null) { return false; }
+            for (GUIComponent? component = GUI.MouseOn; component != null; component = component.Parent)
+            {
+                if (component.UserData is MapEntityPrefab prefab)
+                {
+                    GUIContextMenu.CreateContextMenu(ShipyardSettingsMenu.OptionsFor(new[] { prefab }));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>The editor's right-click menu on placed entities, with the shipyard settings options added during a session.</summary>
+        public static ContextMenuOption[] WithSettingsOptions(IEnumerable<MapEntity> targets, params ContextMenuOption[] options)
+        {
+            if (EditorSession == null) { return options; }
+            return options
+                .Append(new ContextMenuOption(string.Empty, isEnabled: false, onSelected: () => { }))
+                .Concat(ShipyardSettingsMenu.OptionsFor(targets.Select(t => t.Prefab)))
+                .ToArray();
         }
 
         /// <summary>

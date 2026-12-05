@@ -38,6 +38,7 @@ Barotrauma.exe -skipintro -shipyardkeepdlc -shipyardautoload "Save 5" -shipyarda
 
 - The game ignores instant inputs. For clicks use mouse_move, wait 0.3, left_mouse_down, wait 0.3, left_mouse_up. For keys (F3, Return, E, WASD) use `hold_key` for about 0.15-0.2 s. Plain `key` presses are often lost.
 - Text typed with `type` works once the console has focus.
+- Right-clicks: the instant `right_click` is ignored too. Move the mouse there, then send a slow one from PowerShell with `mouse_event` (`8` = right down, wait 300 ms, `16` = right up) through `Add-Type`.
 - When the editor opens, the open console loses keyboard focus: press F3 twice.
 - A new campaign starts with an NPC conversation that blocks character movement (`ConversationAction.IsDialogOpen`). Click each reply line until the box closes before testing movement.
 - Close the game with `(Get-Process Barotrauma).CloseMainWindow()`. A force-kill is reported as a crash at the next launch.

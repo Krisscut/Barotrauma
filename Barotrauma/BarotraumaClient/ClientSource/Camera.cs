@@ -204,6 +204,20 @@ namespace Barotrauma
             globalZoomScale = newGlobalZoomScale;
         }
 
+        // MODIFIED (two worlds): extracted from UpdateTransform, unchanged
+        public void UpdateListener()
+        {
+            if (Character.Controlled == null)
+            {
+                GameMain.SoundManager.ListenerPosition = new Vector3(WorldViewCenter.X, WorldViewCenter.Y, -(100.0f / zoom));
+            }
+            else
+            {
+                var viewTarget = Character.Controlled.ViewTarget ?? Character.Controlled;
+                GameMain.SoundManager.ListenerPosition = new Vector3(viewTarget.WorldPosition.X, viewTarget.WorldPosition.Y, -(100.0f / zoom));
+            }
+        }
+
         public void UpdateTransform(bool interpolate = true, bool updateListener = true)
         {
             if (AutoUpdateToScreenResolution)
@@ -236,17 +250,12 @@ namespace Barotrauma
 
                 viewMatrix * Matrix.CreateRotationZ(-rotation);
 
-            if (updateListener)
+            // MODIFIED (two worlds): while the shipyard editor is shown, the listener stays on the round (voice chat and the
+            // round's sounds are positioned in the round's world); ShipyardSession.UpdateGameWorld places it. The listener code
+            // moved unchanged to UpdateListener. Without a session KeepsRoundListener is false: nothing changes.
+            if (updateListener && !ShipyardSession.KeepsRoundListener)
             {
-                if (Character.Controlled == null)
-                {
-                    GameMain.SoundManager.ListenerPosition = new Vector3(WorldViewCenter.X, WorldViewCenter.Y, -(100.0f / zoom));
-                }
-                else
-                {
-                    var viewTarget = Character.Controlled.ViewTarget ?? Character.Controlled;
-                    GameMain.SoundManager.ListenerPosition = new Vector3(viewTarget.WorldPosition.X, viewTarget.WorldPosition.Y, -(100.0f / zoom));
-                }
+                UpdateListener();
             }            
 
             if (!interpolate)
