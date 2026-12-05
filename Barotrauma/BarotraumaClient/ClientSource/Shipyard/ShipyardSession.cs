@@ -78,13 +78,12 @@ namespace Barotrauma
         }
 
         /// <summary>
-        /// Checks whether the in-round editor can be opened now. Single player only for now.
+        /// Checks whether the in-round editor can be opened now. In multiplayer the server also has its say (T51, see <see cref="RequestOpen"/>).
         /// </summary>
         public static bool CanOpen(out string reason)
         {
             if (Active != null || openRequested) { reason = "The shipyard is already open."; return false; }
-            // MODIFIED (two worlds): -shipyardallowmp lets a multiplayer client edit locally, nothing is sent to the server (T50, dev switch)
-            if (GameMain.NetworkMember != null && !ShipyardNetwork.AllowMultiplayer) { reason = "The shipyard is only available in single player for now."; return false; }
+            // T51: no "single player only" rule any more; a multiplayer client asks the server, which checks the permissions (RequestOpen)
             if (GameMain.GameSession == null || Screen.Selected != GameMain.GameScreen) { reason = "The shipyard can only be opened during a round."; return false; }
             if (Submarine.MainSub == null) { reason = "There is no submarine to edit."; return false; }
             if (GameMain.GameSession.GameMode is TestGameMode) { reason = "The shipyard cannot be opened while testing a submarine."; return false; }
@@ -92,11 +91,33 @@ namespace Barotrauma
             return true;
         }
 
+        /// <summary>
+        /// Asks to open the shipyard. In multiplayer (T51) the request goes to the server, which answers with the design to edit
+        /// (<see cref="RequestOpenGranted"/>) or a reason; with the -shipyardallowmp debug switch the client opens it locally.
+        /// </summary>
         public static void RequestOpen()
         {
             if (!CanOpen(out string reason))
             {
                 DebugConsole.ThrowError(reason);
+                return;
+            }
+            if (ShipyardNetwork.UsesServer)
+            {
+                ShipyardNetwork.RequestOpenFromServer();
+                return;
+            }
+            openRequested = true;
+        }
+
+        /// <summary>The server granted the shipyard (T51): opens it on the design it sent (<see cref="ShipyardNetwork.TakeGrantedDesign"/>).</summary>
+        public static void RequestOpenGranted()
+        {
+            if (!CanOpen(out string reason))
+            {
+                DebugConsole.ThrowError(reason);
+                ShipyardNetwork.TakeGrantedDesign();
+                ShipyardNetwork.OnSessionClosed();
                 return;
             }
             openRequested = true;
@@ -171,7 +192,16 @@ namespace Barotrauma
             if (openRequested)
             {
                 openRequested = false;
-                if (CanOpen(out string reason)) { Open(); } else { DebugConsole.ThrowError(reason); }
+                if (CanOpen(out string reason))
+                {
+                    Open();
+                }
+                else
+                {
+                    DebugConsole.ThrowError(reason);
+                    // T51: a design granted by the server is dropped, and the server told the shipyard is not in use
+                    if (ShipyardNetwork.TakeGrantedDesign() != null) { ShipyardNetwork.OnSessionClosed(); }
+                }
             }
         }
 
@@ -235,8 +265,11 @@ namespace Barotrauma
             }
         }
 
-        /// <summary>Ends the submarine test: back to the editor (with its design as it was), the campaign's round untouched.</summary>
-        private void EndTest()
+        /// <summary>
+        /// Ends the submarine test: back to the editor (with its design as it was), the campaign's round untouched.
+        /// <paramref name="backToEditor"/> false (T51, <see cref="Abort"/>): the test's game screen is deselected and no screen is selected.
+        /// </summary>
+        private void EndTest(bool backToEditor = true)
         {
             var endedTest = test;
             if (endedTest == null) { return; }
@@ -251,9 +284,20 @@ namespace Barotrauma
             {
                 // the game screen is deselected in the test world (still set, see ContextFor), the editor is selected in its own world.
                 // Its design is not reloaded: the test never touched it.
-                using (WorldContext.Enter(EditorContext))
+                if (backToEditor)
                 {
-                    GameMain.SubEditorScreen.Select(enableAutoSave: false, useBackupSubmarineInfo: false);
+                    using (WorldContext.Enter(EditorContext))
+                    {
+                        GameMain.SubEditorScreen.Select(enableAutoSave: false, useBackupSubmarineInfo: false);
+                    }
+                }
+                else if (Screen.Selected == GameMain.GameScreen)
+                {
+                    using (WorldContext.Enter(endedTest.Context))
+                    {
+                        GameMain.GameScreen.Deselect();
+                    }
+                    Screen.SelectNull();
                 }
             }
             catch (Exception e) { DebugConsole.ThrowError("Error while going back to the editor.", e); }
@@ -282,11 +326,17 @@ namespace Barotrauma
             {
                 design = new SubmarineInfo(Submarine.MainSub);
             }
+            var initialDesign = new XElement(design.SubmarineElement);
+            // T51: in multiplayer the editor opens on the design the server sent (the campaign's plan, or its submarine)
+            if (ShipyardNetwork.TakeGrantedDesign() is XElement granted)
+            {
+                design = new SubmarineInfo(design.FilePath, element: new XElement(granted));
+            }
 
             // the editor world has no game session, as in the original editor: otherwise the editor's copy of the submarine
             // (same ID as the round's) registers on the campaign's UpgradeManager and collides with the round's submarine
             var editorContext = new WorldContext("Shipyard", WorldContextKind.Editor) { OverridesGameSession = true };
-            var session = new ShipyardSession(gameContext, editorContext, new XElement(design.SubmarineElement));
+            var session = new ShipyardSession(gameContext, editorContext, initialDesign);
             Active = session;
             WorldContext.DefaultWorldRunsInBackground = gameContext == WorldContext.Default;
             DebugConsole.NewMessage($"Shipyard: editing \"{design.Name}\" in world \"{session.EditorContext.Name}\" while the round keeps running.");
@@ -326,6 +376,43 @@ namespace Barotrauma
                 GameMain.GameScreen.Select();
             }
 
+            ReleaseWorlds();
+            DebugConsole.NewMessage("Shipyard closed, back to the round.");
+            ShipyardNetwork.OnSessionClosed(); // T51: the server stops showing this player in the shipyard
+        }
+
+        /// <summary>
+        /// Closes the session at once, without going back to the round's game screen (T51): the client leaves the server or the
+        /// round (disconnect, kick, read error) and selects a menu itself right after. The test, if any, is ended; the editor is
+        /// deselected in its own world and no screen is left selected. Pending requests are dropped. Does nothing without a session.
+        /// </summary>
+        public static void Abort()
+        {
+            openRequested = false;
+            closeRequested = false;
+            if (Active is not { } session) { return; }
+            session.pendingTest = null;
+            session.pendingQuitToMainMenu = null;
+            session.EndTest(backToEditor: false);
+            if (Screen.Selected == GameMain.SubEditorScreen)
+            {
+                try
+                {
+                    using (WorldContext.Enter(session.EditorContext))
+                    {
+                        GameMain.SubEditorScreen.Deselect();
+                    }
+                }
+                catch (Exception e) { DebugConsole.ThrowError("Error while leaving the editor.", e); }
+                Screen.SelectNull();
+            }
+            session.ReleaseWorlds();
+            DebugConsole.NewMessage("Shipyard closed: the client left the round.");
+        }
+
+        /// <summary>Forgets the session and disposes the editor world (the end of <see cref="Close"/> and <see cref="Abort"/>).</summary>
+        private void ReleaseWorlds()
+        {
             Active = null;
             WorldContext.DefaultWorldRunsInBackground = false;
 
@@ -338,7 +425,6 @@ namespace Barotrauma
             }
             EditorContext.Dispose(); // the context is never entered again, its light and particle managers go with it
             editorLightManager?.Dispose();
-            DebugConsole.NewMessage("Shipyard closed, back to the round.");
         }
     }
 }

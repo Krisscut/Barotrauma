@@ -53,6 +53,9 @@ namespace Barotrauma.Networking
         private ServerPeer serverPeer;
         internal ServerPeer ServerPeer { get { return serverPeer; } }
 
+        // MODIFIED (two worlds): the multiplayer shipyard, plan transfer and presence (T51)
+        internal ShipyardServer Shipyard { get; private set; }
+
         private DateTime refreshMasterTimer;
         private readonly TimeSpan refreshMasterInterval = new TimeSpan(0, 0, 60);
         private bool registeredToSteamMaster;
@@ -402,6 +405,7 @@ namespace Barotrauma.Networking
             }
 
             FileSender.Update(deltaTime);
+            Shipyard?.Update(deltaTime); // MODIFIED (two worlds): shipyard presence (T51)
             KarmaManager.UpdateClients(ConnectedClients, deltaTime);
             SettingsService.Update();
 
@@ -1046,6 +1050,11 @@ namespace Barotrauma.Networking
                     break;
                 case ClientPacketHeader.PLUGIN_CUSTOM:
                     PluginData.ServerRead(inc, connectedClient);
+                    break;
+                // MODIFIED (two worlds): the multiplayer shipyard (T51)
+                case ClientPacketHeader.SHIPYARD:
+                    Shipyard ??= new ShipyardServer(this);
+                    Shipyard.ServerRead(inc, connectedClient);
                     break;
                 case ClientPacketHeader.PLUGIN_SETTINGS:
                     SettingsService.ServerRead(inc);
@@ -3826,6 +3835,7 @@ namespace Barotrauma.Networking
             client.Dispose();
             connectedClients.Remove(client);
             serverPeer.Disconnect(client.Connection, peerDisconnectPacket);
+            Shipyard?.OnClientDisconnected(client); // MODIFIED (two worlds): a player who leaves is no longer in the shipyard (T51)
 
             KarmaManager.OnClientDisconnected(client);
             

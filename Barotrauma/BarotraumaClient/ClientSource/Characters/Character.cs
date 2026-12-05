@@ -1096,6 +1096,14 @@ namespace Barotrauma
 
                         GUIStyle.Font.DrawString(spriteBatch, name, namePos + new Vector2(1.0f / cam.Zoom, 1.0f / cam.Zoom), Color.Black, 0.0f, Vector2.Zero, 1.0f / cam.Zoom, SpriteEffects.None, 0.001f);
                         GUIStyle.Font.DrawString(spriteBatch, name, namePos, nameColor * nameTextAlpha, 0.0f, Vector2.Zero, 1.0f / cam.Zoom, SpriteEffects.None, 0.0f);
+                        // MODIFIED (two worlds): "In the shipyard" above the name of a player who is editing the submarine (T51)
+                        if (ShipyardNetwork.PresenceLabel(this) is string shipyardLabel)
+                        {
+                            Vector2 labelSize = GUIStyle.SmallFont.MeasureString(shipyardLabel);
+                            Vector2 labelPos = new Vector2(namePos.X + (nameSize.X - labelSize.X) * 0.5f / cam.Zoom, namePos.Y - (labelSize.Y + 2.0f) / cam.Zoom);
+                            GUIStyle.SmallFont.DrawString(spriteBatch, shipyardLabel, labelPos + new Vector2(1.0f / cam.Zoom, 1.0f / cam.Zoom), Color.Black, 0.0f, Vector2.Zero, 1.0f / cam.Zoom, SpriteEffects.None, 0.001f);
+                            GUIStyle.SmallFont.DrawString(spriteBatch, shipyardLabel, labelPos, GUIStyle.Orange * nameTextAlpha, 0.0f, Vector2.Zero, 1.0f / cam.Zoom, SpriteEffects.None, 0.0f);
+                        }
                         if (GameMain.DebugDraw)
                         {
                             GUIStyle.Font.DrawString(spriteBatch, ID.ToString(), namePos - new Vector2(0.0f, 20.0f), Color.White);

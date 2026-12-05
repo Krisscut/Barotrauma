@@ -257,6 +257,7 @@ namespace Barotrauma
             UpgradeManager ??= new UpgradeManager(this);
 
 #if SERVER
+            LoadShipyardPlan(element); // MODIFIED (two worlds): the shipyard plan kept in the campaign save, none in older saves (T51)
             characterData.Clear();
             string characterDataPath = GetCharacterDataPathForLoading();
             if (!File.Exists(characterDataPath))

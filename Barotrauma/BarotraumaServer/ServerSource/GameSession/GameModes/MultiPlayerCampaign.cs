@@ -1697,6 +1697,8 @@ namespace Barotrauma
             // save bots
             CrewManager.SaveMultiplayer(modeElement);
 
+            ShipyardPlan.WriteToCampaignElement(modeElement); // MODIFIED (two worlds): the shipyard plan, nothing written while it is empty (T51)
+
             XElement savedExperiencePointsElement = new XElement("SavedExperiencePoints");
             foreach (var savedExperiencePoint in savedExperiencePoints)
             {

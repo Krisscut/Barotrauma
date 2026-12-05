@@ -2282,6 +2282,7 @@ namespace Barotrauma
                     MainSub.CheckForErrors();
 
                     GUI.AddMessage(TextManager.GetWithVariable("SubSavedNotification", "[filepath]", savePath), GUIStyle.Green);
+                    ShipyardNetwork.OnEditorSaved(); // MODIFIED (two worlds): in a multiplayer shipyard session the save also goes to the server (T51)
 
                     if (savePath.StartsWith(newLocalModDir))
                     {

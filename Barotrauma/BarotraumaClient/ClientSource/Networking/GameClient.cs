@@ -53,6 +53,10 @@ namespace Barotrauma.Networking
 
         internal ClientPeer ClientPeer { get; private set; }
 
+        // MODIFIED (two worlds): the multiplayer shipyard, created by the first shipyard request or message (T51)
+        internal ShipyardClient Shipyard { get; private set; }
+        internal ShipyardClient GetOrCreateShipyard() => Shipyard ??= new ShipyardClient(this);
+
         private GUIMessageBox reconnectBox, waitInServerQueueBox;
 
         //TODO: move these to NetLobbyScreen
@@ -378,6 +382,7 @@ namespace Barotrauma.Networking
 
         private bool ReturnToPreviousMenu(GUIButton button, object obj)
         {
+            ShipyardNetwork.AbortSession(); // MODIFIED (two worlds): leaving the server closes the shipyard without going back to the round (T51)
             Submarine.Unload();
             GameMain.Client = null;
             GameMain.GameSession = null;
@@ -563,6 +568,7 @@ namespace Barotrauma.Networking
                 {
                     DisplayInLoadingScreens = true
                 };
+                ShipyardNetwork.AbortSession(); // MODIFIED (two worlds): a read error closes the shipyard without going back to the round (T51)
                 Quit();
                 GUI.DisableHUD = false;
                 GameMain.ServerListScreen.Select();
@@ -984,6 +990,10 @@ namespace Barotrauma.Networking
                 case ServerPacketHeader.PLUGIN_CUSTOM:
                     PluginData.ClientRead(inc);
                     break;
+                // MODIFIED (two worlds): the multiplayer shipyard (T51)
+                case ServerPacketHeader.SHIPYARD:
+                    GetOrCreateShipyard().ClientRead(inc);
+                    break;
                 case ServerPacketHeader.PLUGIN_SETTINGS:
                     SettingsService.ClientRead(inc);
                     break;
@@ -1148,6 +1158,7 @@ namespace Barotrauma.Networking
             {
                 if (disconnectPacket.IsEventSyncError)
                 {
+                    ShipyardNetwork.AbortSession(); // MODIFIED (two worlds): the round is left, so is the shipyard (T51)
                     GameMain.NetLobbyScreen.Select();
                     GameMain.GameSession?.EndRound("");
                     GameStarted = false;
@@ -1157,6 +1168,7 @@ namespace Barotrauma.Networking
             }
             else
             {
+                ShipyardNetwork.AbortSession(); // MODIFIED (two worlds): disconnected or kicked: close the shipyard without going back to the round (T51)
                 if (ClientPeer is P2PClientPeer or P2POwnerPeer)
                 {
                     SteamManager.LeaveLobby();
