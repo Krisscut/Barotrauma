@@ -262,6 +262,9 @@ namespace Barotrauma
                 case "wikiimage_character":
                 case "wikiimage_sub":
                     return true;
+                // MODIFIED (two worlds): the local shipyard command, in multiplayer only with the -shipyardallowmp dev switch (T50)
+                case "shipyard" when ShipyardNetwork.AllowMultiplayer:
+                    return true;
                 default:
                     return client.HasConsoleCommandPermission(command);
             }

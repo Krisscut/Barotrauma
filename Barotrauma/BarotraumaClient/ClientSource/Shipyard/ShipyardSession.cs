@@ -83,7 +83,8 @@ namespace Barotrauma
         public static bool CanOpen(out string reason)
         {
             if (Active != null || openRequested) { reason = "The shipyard is already open."; return false; }
-            if (GameMain.NetworkMember != null) { reason = "The shipyard is only available in single player for now."; return false; }
+            // MODIFIED (two worlds): -shipyardallowmp lets a multiplayer client edit locally, nothing is sent to the server (T50, dev switch)
+            if (GameMain.NetworkMember != null && !ShipyardNetwork.AllowMultiplayer) { reason = "The shipyard is only available in single player for now."; return false; }
             if (GameMain.GameSession == null || Screen.Selected != GameMain.GameScreen) { reason = "The shipyard can only be opened during a round."; return false; }
             if (Submarine.MainSub == null) { reason = "There is no submarine to edit."; return false; }
             if (GameMain.GameSession.GameMode is TestGameMode) { reason = "The shipyard cannot be opened while testing a submarine."; return false; }

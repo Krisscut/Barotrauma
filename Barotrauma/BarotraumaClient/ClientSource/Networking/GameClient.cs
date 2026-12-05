@@ -479,6 +479,9 @@ namespace Barotrauma.Networking
 
         public void Update(float deltaTime)
         {
+            // MODIFIED (two worlds): messages are read and updates sent in the round's world, also while a shipyard session displays the editor (T50)
+            var screenWorld = WorldContext.Current;
+            using var roundWorld = ShipyardNetwork.EnterRoundWorld();
 #if DEBUG
             if (PlayerInput.GetKeyboardState.IsKeyDown(Keys.P)) return;
 
@@ -525,12 +528,17 @@ namespace Barotrauma.Networking
 
             NetStats.Update(deltaTime);
 
-            UpdateHUD(deltaTime);
+            // MODIFIED (two worlds): the HUD (chat box, buttons) stays in the world of the displayed screen, like the rest of the GUI (T50)
+            using (WorldContext.Enter(screenWorld))
+            {
+                UpdateHUD(deltaTime);
+            }
 
             try
             {
                 //wait until the round has been initialized before processing pending messages
-                if (roundInitStatus != RoundInitStatus.WaitingForStartGameFinalize)
+                // MODIFIED (two worlds): messages held until a shipyard session is closed wait for it (T50)
+                if (roundInitStatus != RoundInitStatus.WaitingForStartGameFinalize && !ShipyardNetwork.IsHoldingMessages(ref holdMessagesForShipyard))
                 {
                     incomingMessagesToProcess.Clear();
                     incomingMessagesToProcess.AddRange(pendingIncomingMessages);
@@ -565,7 +573,7 @@ namespace Barotrauma.Networking
 
             CloseReconnectBox();
 
-            if (GameStarted && Screen.Selected == GameMain.GameScreen)
+            if (GameStarted && ShipyardNetwork.IsInRound) // MODIFIED (two worlds): in-game updates go on while a shipyard session is open (T50)
             {
                 EndVoteTickBox.Visible = ServerSettings.AllowEndVoting && HasSpawned;
 
@@ -619,6 +627,12 @@ namespace Barotrauma.Networking
         private readonly List<IReadMessage> pendingIncomingMessages = new List<IReadMessage>();
         private readonly List<IReadMessage> incomingMessagesToProcess = new List<IReadMessage>();
 
+        /// <summary>
+        /// MODIFIED (two worlds): the server started or ended a round while a shipyard session was open. That message and the
+        /// following ones wait in <see cref="pendingIncomingMessages"/> until the session is closed (T50, see ShipyardNetwork).
+        /// </summary>
+        private bool holdMessagesForShipyard;
+
         private CoroutineHandle startGameCoroutine;
         private bool requestNewRoundStart;
 
@@ -633,6 +647,15 @@ namespace Barotrauma.Networking
                     or ServerPacketHeader.ENDGAME
                     or ServerPacketHeader.PING_REQUEST
                     or ServerPacketHeader.FILE_TRANSFER))
+            {
+                //rewind the header byte we just read
+                inc.BitPosition -= 8;
+                pendingIncomingMessages.Add(inc);
+                return;
+            }
+
+            // MODIFIED (two worlds): the start or end of a round closes a shipyard session first; messages wait in order until then (T50)
+            if (ShipyardNetwork.HoldUntilSessionClosed(header, ref holdMessagesForShipyard))
             {
                 //rewind the header byte we just read
                 inc.BitPosition -= 8;
@@ -1279,7 +1302,7 @@ namespace Barotrauma.Networking
             VoipClient = new VoipClient(this, ClientPeer);
 
             //if we're still in the game, roundsummary or lobby screen, we don't need to redownload the mods
-            if (Screen.Selected is GameScreen or RoundSummaryScreen or NetLobbyScreen)
+            if (Screen.Selected is GameScreen or RoundSummaryScreen or NetLobbyScreen || ShipyardNetwork.IsInRound) // MODIFIED (two worlds): also in the round behind a shipyard session (T50)
             {
                 EntityEventManager.ClearSelf();
                 foreach (Character c in Character.CharacterList)
@@ -2050,7 +2073,7 @@ namespace Barotrauma.Networking
             
             if (GameStarted)
             {
-                if (Screen.Selected != GameMain.GameScreen)
+                if (!ShipyardNetwork.IsInRound) // MODIFIED (two worlds): a client editing behind a shipyard session is in the round (T50)
                 {
                     LocalizedString message;
                     if (permadeathMode)
@@ -2929,6 +2952,8 @@ namespace Barotrauma.Networking
             {
                 throw new InvalidCastException($"Entity is not {nameof(IClientSerializable)}");
             }
+            // MODIFIED (two worlds): entities of the editor or test world share IDs with the round's, never send their events (T50)
+            if (!ShipyardNetwork.MayCreateEntityEvent()) { return; }
             EntityEventManager.CreateEvent(clientSerializable, extraData, requireControlledCharacter, pluginContentPackageHash);
         }
 
