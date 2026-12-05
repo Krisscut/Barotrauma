@@ -26,13 +26,20 @@ namespace EventInput
             GameMain.ResetIMEWorkaround();
         }
 
+        // MODIFIED (two worlds): text input arrives from window events, outside the main loop's world scope. While a shipyard
+        // session is open, text boxes (and the callbacks they run, e.g. the editor's entity filter or property fields) must work
+        // in the world of the selected screen, like the rest of the GUI. Without a session this enters the current world.
+        private static WorldContext.Scope EnterScreenWorld() => WorldContext.Enter(WorldContext.ForScreen(Screen.Selected));
+
         public void EventInput_TextEditing(object sender, TextEditingEventArgs e)
         {
+            using var world = EnterScreenWorld(); // MODIFIED (two worlds)
             _subscriber?.ReceiveEditingInput(e.Text, e.Start, e.Length);
         }
 
         public void EventInput_KeyDown(object sender, KeyEventArgs e)
         {
+            using var world = EnterScreenWorld(); // MODIFIED (two worlds)
             _subscriber?.ReceiveSpecialInput(e.KeyCode);
             if (char.IsControl(e.Character))
             {
@@ -42,6 +49,7 @@ namespace EventInput
 
         void EventInput_CharEntered(object sender, CharacterEventArgs e)
         {
+            using var world = EnterScreenWorld(); // MODIFIED (two worlds)
             _subscriber?.ReceiveTextInput(e.Character);
         }
 

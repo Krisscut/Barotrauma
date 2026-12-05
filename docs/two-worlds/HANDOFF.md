@@ -40,11 +40,13 @@ Branch `two-worlds/main` on `origin` (Krisscut/Barotrauma). Waves 0 to 4 are don
 
 **Wave 4 playtest, first run (2026-12-04, Windows, computer use):** four bugs found and fixed (crash on open, light errors on close, dead editor toolbar, coroutine errors after a test), most of the checklist passes. Still to run: 7.6 (main menu from a test), 8.2-8.3 (normal round, multiplayer), afflictions and sounds, movement of the test crew. Details: `playtest/WAVE4-RESULTS.md`. Windows workflow and playtest shortcuts: `AGENTS.md` at the root.
 
+**Combined playtest after the T75/T50 merge (2026-12-05):** one bug fixed (text input ran outside the editor world, so the entity filter ignored the T75 rules). T75 steps pass except 5 (not verified). Wave 4 7.6 and test crew movement pass. T50 with one hosting client: opening, no timeout after 2.5 min, round world untouched, editor closes itself on round end. Still to run: T50 steps that need a second client, Test in multiplayer. Details: `playtest/T75-T50-RESULTS.md`.
+
 **Balance rules (2026-12-04):** the shipyard builds the backbone (walls, machines, attached items, wiring), never the supplies (cabinet contents, loose tools, upgrades). `SharedSource/Shipyard/Rules/ShipyardRules.cs`: checks `ContentAdded`, `LooseItemAdded`, `UpgradeAdded` (errors), `StripAddedContents`, `RestoreSpawnFlags` (the editor clears `AlwaysContainedItemsSpawned`, which would respawn `SpawnWithIdOnce` contents). Anything a crew can fabricate (wires, wall-fixed devices...) may be placed with the editor but is paid with its recipe's materials: `Shipyard/Diff/ShipyardBill.cs`; the ledger takes them from a storage (outpost, or a dedicated cabinet) and refunds them 100% (`IShipyardStorage`, save format v2). Materials only for now (walls by area, no-recipe items by deconstruction output, `Unbuildable` otherwise); the money code stays for playtests and a possible mix. Pure, tested, not wired into the game yet. Remaining rules and where each is enforced: `design/balance-rules.md` (T73, T74, T75), with open questions for the owner.
 
 ## Next steps
 
-1. **Wave 4 playtest**: finish the steps not run yet (see `playtest/WAVE4-RESULTS.md`).
+1. **Playtest**: finish the steps not run yet (see `playtest/T75-T50-RESULTS.md`: T50 with two clients, Test in multiplayer, T75 step 5; `playtest/WAVE4-RESULTS.md`: 8.2, sounds, afflictions).
 2. **Wave 5**, multiplayer with one editor:
    - T50: network client reads and sends always in the round's world (the (o) items of `reports/T34.md`);
    - T51: the server stores the plan in the campaign save and transfers it, with permissions;

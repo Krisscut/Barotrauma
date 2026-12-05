@@ -5,16 +5,16 @@
 Branch `two-worlds/main` of Krisscut/Barotrauma: edit the campaign submarine with the real submarine editor during a live round. Start by reading:
 - `docs/two-worlds/HANDOFF.md`: goal, status, next steps and **rules** (no behaviour change without a shipyard session, `// MODIFIED (two worlds): ...` markers, static inventory, no DLC/Steam/DRM changes, never push to `upstream`, Krisscut identity);
 - `docs/two-worlds/conventions.md`;
-- the latest playtest report, `docs/two-worlds/playtest/WAVE4-RESULTS.md`.
+- the latest playtest reports, `docs/two-worlds/playtest/T75-T50-RESULTS.md` and `docs/two-worlds/playtest/WAVE4-RESULTS.md`.
 
 ## Build and test on Windows
 
 ```powershell
-dotnet build Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release
+dotnet build Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release -p:Platform=x64
 dotnet test Barotrauma\BarotraumaTest\WindowsTest.csproj -c Release -p:Platform=x64 --filter "FullyQualifiedName!~TestLidgren"
 ```
 
-- The test build needs `-p:Platform=x64`: without it the client's OpenAL bindings have no `OpenAlDll` and fail to compile. From Git Bash, write `-p:`, not `/p:` (taken for a path).
+- Client and test builds need `-p:Platform=x64` (same output folder): without it the client's OpenAL bindings have no `OpenAlDll` and fail to compile. From Git Bash, write `-p:`, not `/p:` (taken for a path).
 - Close the game before building: the running exe locks the DLLs.
 - The client is built to `Barotrauma\bin\ReleaseWindows\net8.0\`. It needs the Steam install's `Content` folder copied next to it. For Home & Harbor, also copy the DLC's `Content` to `DLC\Home & Harbor\Content` there.
 - `StaticWorldStateTests.EveryStaticFieldIsClassified` fails on any static field missing from `docs/two-worlds/static-inventory.csv`, including platform-only ones (two Windows-only OpenAL statics were found this way).
