@@ -519,7 +519,8 @@ namespace Barotrauma
                     ShipyardSession.RequestClose();
                     return;
                 }
-                ShipyardSession.RequestOpen();
+                // MODIFIED (two worlds): same entry point as the outpost terminal (T52)
+                if (!ShipyardTerminal.TryRequestOpen(null, out string reason)) { ThrowError(reason); }
             }));
 
             commands.Add(new Command("editparticles|particleeditor", "editparticles/particleeditor: Switch to the Particle Editor to edit particle effects.", (string[] args) =>
