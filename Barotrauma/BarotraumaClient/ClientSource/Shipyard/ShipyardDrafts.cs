@@ -110,8 +110,9 @@ namespace Barotrauma
         }
 
         /// <summary>
-        /// Right after the editor opened: if a draft of this campaign and submarine differs from the opened design, asks whether to
-        /// restore it (Restore) or set it aside (Discard, kept as ".discarded"). A draft with nothing new is removed silently.
+        /// Right after the editor opened: if the edits of a draft of this campaign and submarine still change the opened design,
+        /// asks whether to restore them (Restore: replayed on the opened design, <see cref="ShipyardDraft.Rebase"/>) or set the draft
+        /// aside (Discard, kept as ".discarded"). A draft with nothing new is removed silently.
         /// Call in the editor world, so that the message box belongs to it.
         /// </summary>
         public static void OfferRestore(ShipyardSession session)
@@ -119,9 +120,13 @@ namespace Barotrauma
             if (session.InitialEditorDesign is not XElement opened) { return; }
             if (Load(session.DraftKey) is not ShipyardDraft draft) { return; }
             bool worthOffering, baseChanged;
+            XElement rebased;
+            int skipped;
             try
             {
-                worthOffering = draft.IsWorthOffering(opened);
+                // only the draft's own edits are replayed on the opened design: what the round changed since is kept
+                rebased = draft.Rebase(opened, out skipped);
+                worthOffering = ShipyardDraft.Differs(opened, rebased);
                 baseChanged = draft.BaseChanged(opened);
             }
             catch (Exception e)
@@ -137,12 +142,13 @@ namespace Barotrauma
 
             string when = draft.SavedUtc == default ? "an earlier session" : draft.SavedUtc.ToLocalTime().ToString("g");
             string text = $"Shipyard changes to {draft.SubmarineName} that were not committed were found ({when}, {draft.Reason}). Restore them?";
-            if (baseChanged) { text += "\nThe submarine changed since: restoring replaces the design opened now with the draft."; }
+            if (baseChanged) { text += "\nThe submarine changed in the round since: only your edits are replayed on it."; }
+            if (skipped > 0) { text += $"\n{skipped} edit(s) can no longer be applied (the part is gone) and are left out."; }
             var box = new GUIMessageBox("Unsaved shipyard changes", text, new LocalizedString[] { "Restore", "Discard" });
             box.Buttons[0].OnClicked = (button, obj) =>
             {
                 box.Close();
-                if (ShipyardSession.Active == session) { session.RestoreDraft(draft.Design); }
+                if (ShipyardSession.Active == session) { session.RestoreDraft(rebased); }
                 return true;
             };
             box.Buttons[1].OnClicked = (button, obj) =>

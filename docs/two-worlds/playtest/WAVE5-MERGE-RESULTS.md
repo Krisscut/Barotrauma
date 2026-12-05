@@ -25,7 +25,7 @@ The owner asked that edits survive a round end, an abort or a crash until they a
 | Draft on `shipyard close` | Pass: "changes kept in shipyard_drafts\sp-Save-5_Barsuk.draft.gz (editor closed)" (118 KB). |
 | Restore after a game restart | Pass: the box appears on open; Restore brings the deleted wall back as deleted (structures 285 to 284). |
 | Draft when the game is closed with the editor open | Fail, then pass after adding the `OnExiting` hook (draft rewritten at exit). |
-| Costs and rules after a restore | **Fail**: the panel then shows "434 replaced, 290 modified, 318 issues" for a one-wall change. See below. |
+| Costs and rules after a restore | **Fail**: the panel then shows "434 replaced, 290 modified, 318 issues" for a one-wall change. Fixed the same day, see below: now "1 removed", no issue. |
 | Settings menu, voice | Tested before the merge (see HANDOFF); voice still needs a second player. |
 | T52 terminal button | Not run: needs walking the character to the outpost terminal. |
 | T51 plan transfer, presence labels | Not run: needs two clients. |
@@ -40,7 +40,21 @@ The draft itself is right (the restored design is the edited one). What is wrong
 
 `ShipyardEntityMatch` (`SharedSource/Shipyard/Diff/`) pairs the entities of two designs. Designs of the same session (90% of the shared IDs are the same kind at the same position, or fewer than 20 shared IDs) keep the old ID matching. Otherwise: same content (without IDs, references through already paired entities), propagation through ID references (a paired component pairs the wires it links to, a paired container its contents), same identifier and position, same ID and kind, same position (replaced). `ShipyardDiff` compares paired entities without their own ID and with ID references translated (`linked`, `<link w>`, `disconnectedwires`, `linkedtoN`, `ladders`, `gap`, `contained`, `originallinkedto`); the rule checks and the draft restore use the same matching, so the cost panel and the issue list are right after a restore.
 
-Tests: the Power, Pipe, PathFinding and 10,000-light fixtures with every ID renumbered and the entities reordered give no change; one removed wall, one rewired wire and one new wrench give exactly that change or issue. The 10,000-entity design takes about 2 s; a real submarine (about 700 entities) well under that. Not replayed in game yet: another session's game was running.
+Tests: the Power, Pipe, PathFinding and 10,000-light fixtures with every ID renumbered and the entities reordered give no change; one removed wall, one rewired wire and one new wrench give exactly that change or issue. The 10,000-entity design takes about 2 s; a real submarine (about 700 entities) well under that.
+
+### Replay in game, and a second fix: restore replays the edits only
+
+Replayed on `d46062a5` (one back wall deleted, `shipyard close`, game restarted, Restore). The matching worked: "0 replaced" instead of 434. But the panel showed "7 removed, 9 modified" and 6 issues (`Pump.IsOn` and `LightComponent.IsOn` changed on the engine, three small pumps, the docking hatch and a switch). These were real: the draft held the whole design of the earlier run, so restoring it also brought back that run's pump and light states and items the crew had since moved or used.
+
+`ShipyardDraft.Rebase(opened)` now replays only the draft's own edits (its base to its design) on the design opened now. Removed entities are removed, modified ones take the draft's element under the opened entity's ID, added ones get free IDs, and ID references are rewritten (references to entities that are gone are dropped). An edit whose part is gone is skipped, and the box says how many. An added entity the opened design already has (same kind, identifier and place, not in the base) is not added twice. "Worth offering" is now "the replay changes the opened design". The box says "only your edits are replayed" instead of "replaces the design".
+
+| Check (after the second fix) | Result |
+|-------|--------|
+| Draft written when the game closes with the editor open | Pass (`OnExiting`). |
+| Restore after a restart | Pass: "0 added, 1 removed, 0 replaced, 0 modified", issues (0), structures 285 to 284, computed in 295 ms. |
+| Discard | Pass: the draft is renamed `.discarded`. |
+
+Tests: replaying on a later round (IDs renumbered, one item's state changed) gives only the removed wall and keeps the round's state; replaying on the same round gives the draft; added entities get unique IDs and their `linked` and `contained` references follow; an edit of a part that is gone is skipped. 342 tests pass.
 
 ## Smaller findings
 

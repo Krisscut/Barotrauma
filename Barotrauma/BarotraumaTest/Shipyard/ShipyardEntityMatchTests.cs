@@ -27,7 +27,7 @@ public class ShipyardEntityMatchTests
     }
 
     /// <summary>A copy with every entity ID renumbered (reverse order, from 1) and every ID reference rewritten to match.</summary>
-    private static XElement Reloaded(XElement design)
+    internal static XElement Reloaded(XElement design)
     {
         var copy = ShipyardFixtures.Clone(design);
         var entities = copy.Elements().Where(e => e.Attribute("ID") != null).ToList();
